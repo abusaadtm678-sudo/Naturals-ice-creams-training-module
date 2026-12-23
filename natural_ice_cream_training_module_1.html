@@ -1,0 +1,2931 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Natural Ice Cream Training Module</title>
+  <style>
+    :root {
+      --green: #15803d;
+      --green-mid: #16a34a;
+      --green-dark: #166534;
+      --green-soft: #eaf6ee;
+      --bg: #f3f7f4;
+      --surface: #ffffff;
+      --surface-glass: rgba(255, 255, 255, 0.94);
+      --border: #d8e5db;
+      --text: #111827;
+      --muted: #64748b;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --sheet-yellow: #facc15;
+      --sheet-yellow-dark: #eab308;
+      --blue: #0284c7;
+      --blue-soft: #e0f2fe;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(21, 128, 61, 0.08);
+      --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.18);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b140f;
+      --surface: #122018;
+      --surface-glass: rgba(18, 32, 24, 0.95);
+      --border: #233b2d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green-soft: #173322;
+      --amber-soft: #3b2a0b;
+      --blue-soft: #0c2c44;
+      --red-soft: #3f1616;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea { font-family: inherit; font-size: 13.5px; color: var(--text); }
+    button { cursor: pointer; border: none; background: none; }
+    button:active { transform: scale(0.98); }
+
+    /* Phone Frame Preview Mode */
+    body.view-mobile-frame {
+      background: linear-gradient(135deg, #0f1f16 0%, #1d3b29 100%);
+      padding: 18px 10px 32px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    body.view-mobile-frame #app {
+      width: 100%;
+      max-width: 410px;
+      min-height: 780px;
+      background: var(--bg);
+      border-radius: 34px;
+      border: 8px solid #1e293b;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+      overflow-x: hidden;
+      overflow-y: auto;
+      position: relative;
+      max-height: 92vh;
+    }
+    body.view-mobile-frame .desktop-nav { display: none !important; }
+    body.view-mobile-frame .mobile-nav { display: grid !important; position: sticky; bottom: 0; left: 0; right: 0; }
+    body.view-mobile-frame .grid-kpi { grid-template-columns: repeat(2, 1fr) !important; }
+    body.view-mobile-frame .grid-2,
+    body.view-mobile-frame .grid-3,
+    body.view-mobile-frame .grid-4 { grid-template-columns: 1fr !important; }
+    body.view-mobile-frame .app-main { padding: 12px 10px 80px !important; }
+
+    /* Helpers */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .flex-col { display: flex; flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-end { justify-content: flex-end; }
+    .justify-center { justify-content: center; }
+    .wrap { flex-wrap: wrap; }
+    .gap-1 { gap: 4px; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .w-full { width: 100%; }
+    .text-center { text-align: center; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .text-xs { font-size: 11px; }
+    .text-sm { font-size: 13px; }
+    .text-base { font-size: 15px; }
+    .text-xl { font-size: 22px; }
+    .text-muted { color: var(--muted); }
+    .text-green { color: var(--green); }
+    html[data-theme="dark"] .text-green { color: #86efac; }
+    .text-red { color: var(--red); }
+    .mt-1 { margin-top: 4px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mb-1 { margin-bottom: 4px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 12px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 10px; font-weight: 700; font-size: 12.5px;
+      min-height: 38px; transition: all 0.15s ease; white-space: nowrap;
+    }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-soft { background: var(--green-soft); color: var(--green-dark); border: 1px solid var(--border); }
+    html[data-theme="dark"] .btn-soft { color: #86efac; }
+    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-danger-soft { background: var(--red-soft); color: var(--red); border: 1px solid rgba(220,38,38,0.25); }
+    .btn-amber-soft { background: var(--amber-soft); color: #92400e; border: 1px solid rgba(217,119,6,0.3); }
+    html[data-theme="dark"] .btn-amber-soft { color: #fcd34d; }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; min-height: 30px; border-radius: 8px; }
+
+    /* Inputs */
+    .input, .select, .textarea {
+      width: 100%; padding: 8px 11px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--surface); color: var(--text); outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.18);
+    }
+    .label {
+      display: block; font-size: 10.5px; font-weight: 800; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px;
+    }
+
+    /* Cards & Badges */
+    .card {
+      background: var(--surface-glass);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .staff-card {
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .staff-card:hover {
+      border-color: var(--green);
+      transform: translateY(-1px);
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px;
+      border-radius: 999px; font-size: 10px; font-weight: 800; white-space: nowrap;
+    }
+    .badge-green { background: var(--green-soft); color: #166534; }
+    html[data-theme="dark"] .badge-green { color: #86efac; }
+    .badge-blue { background: var(--blue-soft); color: #0369a1; }
+    html[data-theme="dark"] .badge-blue { color: #7dd3fc; }
+    .badge-amber { background: var(--amber-soft); color: #92400e; }
+    html[data-theme="dark"] .badge-amber { color: #fcd34d; }
+    .badge-red { background: var(--red-soft); color: #b91c1c; }
+    html[data-theme="dark"] .badge-red { color: #fca5a5; }
+
+    /* Unified Login */
+    .login-shell {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 18px;
+      background: radial-gradient(circle at top left, rgba(22,163,74,0.16), transparent 45%),
+                  radial-gradient(circle at bottom right, rgba(21,128,61,0.12), transparent 50%),
+                  var(--bg);
+    }
+    .login-card {
+      width: 100%; max-width: 400px; background: var(--surface-glass);
+      border: 1px solid var(--border); border-radius: 22px; box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .login-header {
+      padding: 22px 20px 16px; text-align: center;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(160deg, var(--green) 0%, var(--green-dark) 100%);
+      color: #fff;
+    }
+    .login-body { padding: 20px; }
+
+    /* Header & Nav */
+    .app-header {
+      position: sticky; top: 0; z-index: 40;
+      background: linear-gradient(90deg, var(--green) 0%, var(--green-dark) 100%);
+      color: #fff; box-shadow: 0 3px 14px rgba(0,0,0,0.14);
+    }
+    .header-inner {
+      max-width: 1280px; margin: 0 auto; padding: 8px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .icon-btn {
+      position: relative; display: inline-flex; align-items: center; justify-content: center;
+      min-width: 34px; height: 34px; padding: 0 8px; border-radius: 10px;
+      background: rgba(255,255,255,0.16); color: #fff; font-size: 14px; font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.26); }
+    .bell-badge {
+      position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px;
+      border-radius: 999px; background: #ef4444; color: #fff; font-size: 10px; font-weight: 900;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 2px solid var(--green-dark); line-height: 1;
+    }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+      background: rgba(255,255,255,0.18); color: #fff; min-height: 30px;
+      border: 1px solid rgba(255,255,255,0.25); white-space: nowrap;
+    }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .sync-dot.synced { background: #4ade80; }
+    .sync-dot.offline { background: #cbd5e1; }
+
+    .desktop-nav { display: none; background: rgba(0,0,0,0.18); border-top: 1px solid rgba(255,255,255,0.1); }
+    .desktop-nav-inner { max-width: 1280px; margin: 0 auto; padding: 0 12px; display: flex; gap: 2px; overflow-x: auto; }
+    .desktop-nav button {
+      color: rgba(255,255,255,0.88); padding: 9px 12px; font-size: 12px; font-weight: 700;
+      border-bottom: 3px solid transparent; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .desktop-nav button.active { color: #fff; border-bottom-color: #fbbf24; background: rgba(255,255,255,0.08); }
+
+    .app-main { max-width: 1280px; margin: 0 auto; padding: 14px 12px 92px; }
+
+    .mobile-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      box-shadow: 0 -4px 14px rgba(0,0,0,0.08);
+    }
+    .mobile-nav button {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 7px 2px; color: var(--muted); font-size: 10px; font-weight: 700; gap: 2px;
+    }
+    .mobile-nav button .m-ico { font-size: 16px; line-height: 1; }
+    .mobile-nav button.active { color: var(--green); }
+    html[data-theme="dark"] .mobile-nav button.active { color: #86efac; }
+    .mobile-nav button.active::before {
+      content: ""; position: absolute; top: 0; width: 28px; height: 3px;
+      border-radius: 0 0 4px 4px; background: var(--green);
+    }
+
+    /* Grids & KPIs */
+    .grid-kpi { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 640px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (min-width: 768px) {
+      .desktop-nav { display: block; }
+      .mobile-nav { display: none; }
+      .app-main { padding: 18px 16px 40px; }
+      .grid-kpi { grid-template-columns: repeat(5, 1fr); }
+    }
+
+    .kpi-card { background: var(--surface-glass); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px; box-shadow: var(--shadow); }
+    .kpi-val { font-size: 24px; font-weight: 900; color: var(--green); margin-top: 3px; }
+    html[data-theme="dark"] .kpi-val { color: #86efac; }
+
+    .quick-card { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; text-align: left; }
+    .quick-card:hover { border-color: var(--green); }
+    .quick-ico { width: 40px; height: 40px; border-radius: 10px; background: var(--green-soft); display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; }
+
+    .store-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--green-soft); padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 12px; }
+
+    /* Spreadsheet Yellow Header Tables */
+    .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); -webkit-overflow-scrolling: touch; }
+    table.sheet-table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 12px; background: var(--surface); }
+    table.sheet-table th {
+      background: linear-gradient(180deg, var(--sheet-yellow) 0%, var(--sheet-yellow-dark) 100%);
+      color: #111827; border: 1px solid #9ca3af; padding: 8px 10px; font-weight: 800; text-align: center; white-space: nowrap;
+    }
+    table.sheet-table td { border: 1px solid var(--border); padding: 7px 10px; text-align: center; background: var(--surface); color: var(--text); }
+    table.sheet-table td.text-left { text-align: left; }
+    table.sheet-table tbody tr:hover td { background: var(--green-soft); }
+
+    /* Plain 3-Column Matrix Table */
+    table.matrix { border-collapse: collapse; width: max-content; min-width: 100%; font-size: 11px; background: var(--surface); }
+    table.matrix th, table.matrix td { border: 1px solid var(--border); padding: 6px 8px; text-align: center; vertical-align: middle; background: var(--surface); color: var(--text); }
+    table.matrix th.station-head { background: var(--surface); color: var(--text); font-weight: 800; font-size: 11px; }
+    table.matrix th.sub-head { background: var(--surface); color: var(--text); font-size: 9.5px; font-weight: 700; min-width: 128px; line-height: 1.25; }
+    table.matrix th.sticky-col, table.matrix td.sticky-col { position: sticky; background: var(--surface); z-index: 2; }
+    table.matrix th.sticky-col { background: var(--surface); color: var(--text); z-index: 4; font-weight: 800; }
+    .col-sno { left: 0; width: 42px; min-width: 42px; }
+    .col-name { left: 42px; min-width: 156px; text-align: left !important; }
+    .col-role { left: 198px; width: 62px; min-width: 62px; }
+    .col-status { left: 260px; min-width: 100px; box-shadow: 3px 0 6px rgba(0,0,0,0.05); }
+
+    .cell-btn { cursor: pointer; min-width: 128px; min-height: 46px; text-align: left !important; background: var(--surface) !important; }
+    .cell-btn:hover { outline: 2px solid var(--green); outline-offset: -2px; }
+
+    .oje-announced { color: #15803d; font-weight: 800; }
+    html[data-theme="dark"] .oje-announced { color: #86efac; }
+    .oje-unannounced { color: #0284c7; font-weight: 800; }
+    html[data-theme="dark"] .oje-unannounced { color: #7dd3fc; }
+    .date-extended { color: #b45309; font-weight: 800; font-size: 10px; margin-top: 2px; }
+    html[data-theme="dark"] .date-extended { color: #fcd34d; }
+
+    .desig-btn { padding: 3px 7px; border-radius: 6px; font-size: 10px; font-weight: 800; min-width: 48px; border: 1px solid var(--border); background: var(--surface); }
+    .desig-TM { color: #92400e; }
+    .desig-SrTM { color: #166534; }
+
+    /* OJE & Canvas */
+    .pill-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .pill-btn { padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+    .pill-btn.active { background: var(--green); color: #fff; border-color: var(--green); }
+    .oje-point { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+    .oje-point.pass { border-color: #86efac; }
+    .oje-point.fail { border-color: #fca5a5; }
+    @media (min-width: 640px) { .oje-point { flex-direction: row; align-items: center; justify-content: space-between; } }
+    .sig-pad { width: 100%; height: 120px; border: 2px dashed var(--muted); border-radius: 12px; background: #fff; touch-action: none; display: block; cursor: crosshair; }
+    .selfie-preview { width: 84px; height: 84px; border-radius: 12px; object-fit: cover; border: 2px solid var(--green); }
+
+    .progress-track { width: 100%; height: 9px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--green-mid)); border-radius: 999px; transition: width 0.25s ease; }
+
+    /* Clean Monogram Staff Avatar */
+    .avatar-box {
+      width: 58px; height: 58px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+      border: 2px solid var(--green); background: var(--green-soft);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 900; letter-spacing: 0.5px; color: var(--green-dark);
+    }
+    html[data-theme="dark"] .avatar-box { color: #86efac; }
+    .avatar-box.lg { width: 76px; height: 76px; font-size: 24px; cursor: pointer; }
+    .avatar-box img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Checklist Row inside Full Staff Profile */
+    .onboard-row {
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--surface); display: flex; flex-direction: column; gap: 8px;
+    }
+    .onboard-row.done { border-color: #86efac; background: var(--green-soft); }
+    .onboard-row.rejected { border-color: #fca5a5; background: var(--red-soft); }
+    .onboard-row.review { border-color: #fcd34d; background: var(--amber-soft); }
+    .doc-thumb {
+      width: 44px; height: 44px; border-radius: 8px; object-fit: cover;
+      border: 1px solid var(--border); cursor: pointer; transition: transform 0.15s ease;
+    }
+    .doc-thumb:hover { transform: scale(1.06); border-color: var(--green); }
+
+    /* Full-Size Document Preview */
+    .doc-preview-img {
+      max-width: 100%; max-height: 62vh; width: auto; height: auto;
+      border-radius: 12px; border: 1px solid var(--border); box-shadow: var(--shadow);
+      display: block; margin: 0 auto; background: #fff;
+    }
+    .doc-preview-frame {
+      width: 100%; height: 60vh; border-radius: 12px; border: 1px solid var(--border); background: #fff;
+    }
+
+    /* Toggle Switch */
+    .switch-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+    }
+
+    /* Modals & Toast */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(10, 18, 14, 0.58); display: flex; align-items: flex-end; justify-content: center; backdrop-filter: blur(3px); }
+    .modal-backdrop.top-layer { z-index: 80; }
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 16px; } }
+    .modal-sheet { width: 100%; max-width: 640px; background: var(--surface); border-radius: 20px 20px 0 0; padding: 18px; box-shadow: var(--shadow-lg); max-height: 92vh; overflow-y: auto; border: 1px solid var(--border); }
+    .modal-sheet.wide { max-width: 780px; }
+    .modal-sheet.compact { max-width: 440px; }
+    @media (min-width: 640px) { .modal-sheet { border-radius: 20px; } }
+    .toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 95; background: var(--green-dark); color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 800; box-shadow: var(--shadow-lg); white-space: nowrap; }
+    .notif-card { padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+    .notif-card.unread { border-left: 4px solid var(--green); background: var(--green-soft); }
+    .chat-bubble { padding: 10px 12px; border-radius: 12px; font-size: 12.5px; max-width: 92%; line-height: 1.5; }
+    .chat-user { background: var(--green); color: #fff; align-self: flex-end; }
+    .chat-ai { background: var(--green-soft); border: 1px solid var(--border); align-self: flex-start; }
+
+    /* Empty state */
+    .empty-state {
+      padding: 28px 18px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="modal-root"></div>
+  <div id="preview-modal-root"></div>
+  <div id="confirm-modal-root"></div>
+  <div id="toast-root"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'nic_training_prod_v22';
+      var THEME_KEY = 'nic_theme_v1';
+      var VIEW_KEY = 'nic_view_mode_v1';
+      var SYNC_AUTO_KEY = 'nic_cloud_autosync_v1';
+
+      var DEFAULT_CONFIG = {
+        appTitle: 'Natural Ice Cream',
+        tagline: 'Taste the Original',
+        subtitle: 'Training & OJE Compliance Module',
+        defaultTheme: 'light',
+        defaultViewMode: 'desktop',
+        firebaseUrl: '',
+        modules: {
+          completion: true,
+          ojelog: true,
+          ai: true
+        }
+      };
+
+      var DEFAULT_RULES = {
+        ojePassCutoff: 90,
+        annFailExtDays: 7,
+        unFailExtDays: 15,
+        docDeadlineDays: 30
+      };
+
+      var DEFAULT_ADMIN = {
+        id: 'admin123',
+        password: 'admin2026',
+        label: 'Admin'
+      };
+
+      var DEFAULT_TRAINERS = [
+        { id: 'abu saad', display: 'Abu Saad', password: 'naturals2026' },
+        { id: 'ajay', display: 'Ajay', password: 'ajay2026' }
+      ];
+
+      var INITIAL_STORES = [
+        { code: 'RRN', name: 'RR Nagar', password: 'rrn123', lastUpdated: todayISO(), plannedOverride: null, reason: '' },
+        { code: 'JAY', name: 'Jayanagar', password: 'jay123', lastUpdated: todayISO(), plannedOverride: null, reason: '' },
+        { code: 'BNR', name: 'Bannerghatta', password: 'bnr123', lastUpdated: todayISO(), plannedOverride: null, reason: '' },
+        { code: 'DLR', name: 'Dollars Colony', password: 'dlr123', lastUpdated: '', plannedOverride: null, reason: '' },
+        { code: 'STM', name: 'St Marks', password: 'stm123', lastUpdated: '', plannedOverride: null, reason: '' },
+        { code: 'BSN', name: 'Basaveshwara Nagar', password: 'bsn123', lastUpdated: '', plannedOverride: null, reason: '' },
+        { code: 'MLW', name: 'Malleshwaram', password: 'mlw123', lastUpdated: '', plannedOverride: null, reason: '' },
+        { code: 'KYN', name: 'Kalyan Nagar', password: 'kyn123', lastUpdated: '', plannedOverride: null, reason: '' },
+        { code: 'KTH', name: 'Kothanur', password: 'kth123', lastUpdated: '', plannedOverride: null, reason: '' },
+        { code: 'IND', name: 'Indiranagar', password: 'ind123', lastUpdated: todayISO(), plannedOverride: null, reason: '' },
+        { code: 'KOR', name: 'Koramangala', password: 'kor123', lastUpdated: '', plannedOverride: null, reason: '' },
+        { code: 'SRJ', name: 'Sarjapur', password: 'srj123', lastUpdated: '', plannedOverride: null, reason: '' },
+        { code: 'ELC', name: 'Electronic City', password: 'elc123', lastUpdated: '', plannedOverride: null, reason: '' },
+        { code: 'HSR', name: 'HSR Layout', password: 'hsr123', lastUpdated: '', plannedOverride: null, reason: '' },
+        { code: 'MHL', name: 'Marathahalli', password: 'mhl123', lastUpdated: '', plannedOverride: null, reason: '' },
+        { code: 'KNK', name: 'KNK Chennai', password: 'knk123', lastUpdated: todayISO(), plannedOverride: null, reason: '' }
+      ];
+
+      var DEFAULT_TRAINER_ASSIGNMENTS = {
+        'abu saad': INITIAL_STORES.map(function (s) { return s.code; }),
+        'ajay': ['MHL', 'KNK', 'RRN', 'JAY', 'BNR', 'IND', 'KOR', 'HSR', 'ELC']
+      };
+
+      /* Official 7-Station OJE Checklists */
+      var INITIAL_STATIONS = [
+        {
+          id: 'cash',
+          label: 'CASH',
+          month: 'Cashier (9 pts)',
+          checklist: [
+            'Welcome the guest with a warm smile and direct eye contact with a friendly comment',
+            'Ask how he/she can help or invite the guest to place an order',
+            'Correctly enters the order in the POS',
+            'Make at least one menu suggestion with a specific benefactor',
+            'Verify the order by repeating the items',
+            'If the order is delayed, specifies and stays positive about when the order will be ready',
+            'Verify change and count out to guest while handing over bill; state QR feedback & card slip handover',
+            'Pack the order & recheck the condiments',
+            'Complimentary closing with a smile'
+          ]
+        },
+        {
+          id: 'scooping',
+          label: 'SCOOPING',
+          month: 'Scooping (21 pts)',
+          checklist: [
+            'Ensure apron and cap are worn',
+            'Wash and sanitize hands with AMH before coming on the station',
+            'Wear gloves in both hands',
+            'Continuously check stock of ice-cream and cones',
+            'Deliver order within 1 minute after guest receiving the bill',
+            'Guest should not wait more than 5 minutes after entering the queue',
+            'Welcomes and thanks every guest with a smile and direct eye contact',
+            'Checks temperature of display freezer continuously (-18°C to -20°C)',
+            'Offers samples to guest (2g to 4g) with a smile and helps in upselling',
+            'Holds the scooper firmly',
+            'Scoops clockwise, anti-clockwise and S pattern',
+            'Scoops correct size in one sweep of scoop',
+            'Never uses thumb to hold ball of ice-cream',
+            'Uses spatula to level ice-cream and breaks it every 15 mins',
+            'Ensures scoop weight is 80g; verifies order by checking and repeating',
+            'Gives one napkin and one spoon per scoop to the guest',
+            'Obliges to guest request for extra condiments',
+            'Uses magic words "Please" and "Thank you"',
+            'Thanks guest and uses closing script',
+            'Ensures scoop water is changed every 30 mins',
+            'Exhibits clean as you go'
+          ]
+        },
+        {
+          id: 'waffle',
+          label: 'WAFFLE MAKING',
+          month: 'Waffle Cone (22 pts)',
+          checklist: [
+            'Ensure apron & cap are worn',
+            'Washes & sanitises hands with AMH',
+            'Wears disposable gloves',
+            'Takes a packet of Adarsh premix and sieves into a sanitised container',
+            'Takes room temperature RO water 750 ml',
+            'Adds 750 ml RO water to premix',
+            'Mixes batter with wire whisker until dissolved and lets rest for 2 minutes',
+            'Checks waffle machine is switched on',
+            'Ensures waffle machine temperature is 200°C',
+            'Wears neat & clean woollen gloves',
+            'Takes premix in sanitised ladle (20g)',
+            'Pours premix on the iron plate',
+            'Lowers the other side of iron plate to bake waffle',
+            'Waits 90 to 120 seconds for waffle to bake',
+            'Places tip of cone roller in middle of baked batter',
+            'Rolls batter with cone roller; pushes extreme end so bottom hole is absent',
+            'Randomly weighs waffle cone (15g to 18g)',
+            'Keeps waffle cone in airtight container',
+            'Closes lid & puts MRD (Make, Ready, Discard) for 5 days',
+            'Makes 50 waffles from one packet of Adarsh premix',
+            'Switches off cone machine after completion',
+            'Exhibits clean as you go'
+          ]
+        },
+        {
+          id: 'thawing',
+          label: 'THAWING',
+          month: 'Thawing (17 pts)',
+          checklist: [
+            'Ensure apron & cap are worn',
+            'Washes & sanitises hands with AMH',
+            'Ensures floor is clean & wears gloves',
+            'Wipes & cleans station with red duster',
+            'Ensures stock taken is adequate and as per FIFO',
+            'Checks all equipment required for thawing',
+            'Takes sanitised container for ice-cream filling',
+            'Takes ice-cream from freezer (-18°C to -23°C)',
+            'Keeps bulk in chiller/visicooler (1°C to 4°C) for 1.5 to 2 hrs',
+            'Continuously checks stock condition in visicooler for softening',
+            'Breaks bulk with long spatula into 4 pieces',
+            'Fills empty container with required bulk as per SOP',
+            'Updates thawing register with 48-hr secondary shelf life',
+            'Never mixes two separate batches of same flavor',
+            'Never touches ice-cream bulk with naked hands',
+            'Places filled container in display freezer for guest service',
+            'Ensures clean as you go after work done'
+          ]
+        },
+        {
+          id: 'receiving',
+          label: 'RECEIVING & FIFO',
+          month: 'Receiving (10+3 pts)',
+          checklist: [
+            'Arrange freezer as per date — First In First Out',
+            'Make space available for materials to be received',
+            'Collect delivery note from delivery van driver',
+            'In case of reefer van check temp (-12°C to -20°C) / ice-cream temp (-6°C to -18°C)',
+            'Count number of ice-cream crates/boxes',
+            'Collect boxes & keep properly in back area',
+            'Tally material received with delivery note',
+            'Check expiry of all tubs & bulks',
+            'Inform Manager on Duty & Store Manager of any discrepancy',
+            'Keep tubs/bulk in freezer as per FIFO',
+            'DO YOU KNOW 1: What is the receiving temperature of ice-cream?',
+            'DO YOU KNOW 2: What does FIFO stand for?',
+            'DO YOU KNOW 3: What is the primary shelf life of bulk & tubs?'
+          ]
+        },
+        {
+          id: 'shake',
+          label: 'SHAKE MAKING',
+          month: 'Shake (13 pts)',
+          checklist: [
+            'Ensure apron & cap are worn',
+            'Washes & sanitises hands with AMH',
+            'Ensures floor is clean & wears gloves',
+            'Wipes & cleans station with red duster',
+            'Ensures shake machine & jar are clean, sanitised & working',
+            'Takes two scoops of ice-cream (160g) in shake jar',
+            'Ensures shake jar is fixed properly on machine',
+            'Adds 30 ml Amul Gold milk',
+            'Churns for 60/75 seconds as per shake machine',
+            'Pours shake in glass without spillage',
+            'Tops up with half scoop of ice-cream (40g)',
+            'Serves with smile & correct condiments (large spoon, straw, napkin)',
+            'Exhibits clean as you go'
+          ]
+        },
+        {
+          id: 'thermocol',
+          label: 'THERMOCOL PACKING',
+          month: 'Packing (17 pts)',
+          checklist: [
+            'Ensure apron & cap are worn',
+            'Washes & sanitises hands with AMH',
+            'Wears hand glove & eye gear for protection',
+            'Checks stock of thermocol box, dry ice, wrapper & caution stickers',
+            'Takes thermocol box according to order (Small, Medium, Large)',
+            'Takes out ice-cream tubs as per dry ice pack order',
+            'Places 500g / 300g tubs along width of box',
+            'Takes dry ice per spec (Small 1kg, Medium 1.5kg, Large 1.5kg)',
+            'Breaks dry ice into small pieces without spilling',
+            'Puts broken dry ice over tubs & sides to cover gaps',
+            'Covers box with paper so dry ice does not contact air',
+            'Places instruction paper & gloves on top; covers with lid',
+            'Uses plain white tape to seal lid gaps',
+            'Wraps box with thermocol wrapper & sticks caution sticker on lid',
+            'Places box in Natural branded large jute bag',
+            'Attaches priority tag on jute bag if required',
+            'Hands over to guest with smile, confirms flavors & explains dry ice handling'
+          ]
+        }
+      ];
+
+      var VERIFIABLE_DOCS = [
+        { id: 'aadhaar', label: 'Aadhaar Document Upload' },
+        { id: 'resume', label: 'Resume' },
+        { id: 'medical_cert', label: 'Medical Certificate' },
+        { id: 'vaccine_cert', label: 'Vaccine Certificate' }
+      ];
+
+      var REASON_PRESETS = [
+        '',
+        'Staff left job',
+        'Staff on leave',
+        'Staff absconding',
+        'New joinee in SOP / Buddy period',
+        'High store footfall / Peak rush',
+        'Trainer scheduled visit pending',
+        'Date extended (OJE < 90%)',
+        'Other'
+      ];
+
+      function todayISO() {
+        var d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+      function formatShortDate(iso) {
+        if (!iso) return '';
+        if (iso.indexOf('/') !== -1) return iso;
+        var p = iso.split('-');
+        if (p.length !== 3) return iso;
+        return p[2] + '/' + p[1] + '/' + p[0].slice(-2);
+      }
+      function currentYearMonth() {
+        var d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      }
+      function nextMonthEligibility() {
+        var now = new Date();
+        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var nextFirst = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+        var diffDays = Math.max(1, Math.ceil((nextFirst.getTime() - today.getTime()) / 86400000));
+        var label = nextFirst.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+        return { daysRemaining: diffDays, dateLabel: label };
+      }
+      function hasMonthlyOje(staffId, ojeType, ym) {
+        var targetYm = ym || currentYearMonth();
+        var normType = String(ojeType || '').toLowerCase();
+        return data.ojeLog.some(function (r) {
+          return r.staffId === staffId &&
+            String(r.type || '').toLowerCase() === normType &&
+            String(r.date || '').slice(0, 7) === targetYm;
+        });
+      }
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function safeGet(k, fallback) {
+        try {
+          var raw = window.localStorage.getItem(k);
+          if (!raw) return fallback;
+          var parsed = JSON.parse(raw);
+          return parsed !== null && parsed !== undefined ? parsed : fallback;
+        } catch (e) { return fallback; }
+      }
+      function safeSet(k, v) {
+        try { window.localStorage.setItem(k, JSON.stringify(v)); }
+        catch (e) { showToast('Storage full — remove old uploaded photos.'); }
+      }
+      function calcTenure(doj) {
+        if (!doj) return '—';
+        var start = new Date(doj);
+        if (isNaN(start.getTime())) return '—';
+        var diffDays = Math.max(0, Math.floor((Date.now() - start.getTime()) / 86400000));
+        if (diffDays < 30) return diffDays + 'd';
+        var months = Math.floor(diffDays / 30);
+        return months + 'm ' + (diffDays % 30) + 'd';
+      }
+
+      function ensureStaffOnboarding(s) {
+        if (!s.docs) s.docs = {};
+        VERIFIABLE_DOCS.forEach(function (d) {
+          if (!s.docs[d.id]) {
+            s.docs[d.id] = { status: 'Pending', file: '', fileName: '', uploadedAt: '', verifiedAt: '', verifiedBy: '' };
+          }
+        });
+        if (!s.orientation) s.orientation = { status: 'Pending', date: '' };
+        if (!s.tests) {
+          s.tests = {
+            test1: { status: 'Pending', score: '', file: '', fileName: '' },
+            test2: { status: 'Pending', score: '', file: '', fileName: '' },
+            test3: { status: 'Pending', score: '', file: '', fileName: '' }
+          };
+        } else {
+          ['test1', 'test2', 'test3'].forEach(function (k) {
+            if (!s.tests[k]) s.tests[k] = { status: 'Pending', score: '', file: '', fileName: '' };
+          });
+        }
+      }
+
+      function calcProfileCompletion(s) {
+        ensureStaffOnboarding(s);
+        var done = 0;
+        var total = 9;
+        if (s.photo) done++;
+        if (s.orientation && s.orientation.status === 'Done') done++;
+        VERIFIABLE_DOCS.forEach(function (d) {
+          if (s.docs[d.id] && s.docs[d.id].status === 'Done') done++;
+        });
+        ['test1', 'test2', 'test3'].forEach(function (k) {
+          if (s.tests[k] && s.tests[k].status === 'Done') done++;
+        });
+        return { done: done, total: total, pct: Math.round((done / total) * 100) };
+      }
+
+      function docDeadlineInfo(staff) {
+        var comp = calcProfileCompletion(staff);
+        if (comp.pct === 100) return { label: 'Complete', cls: 'badge-green', urgent: false, overdue: false };
+        var deadlineDays = Number((data && data.rules && data.rules.docDeadlineDays) || 30);
+        var start = new Date(staff.doj || todayISO()).getTime();
+        var dueAt = start + deadlineDays * 86400000;
+        var diffMs = dueAt - Date.now();
+        var diffHrs = Math.round(diffMs / 3600000);
+        var diffDays = Math.ceil(diffMs / 86400000);
+        if (diffMs < 0) return { label: 'Overdue by ' + Math.abs(Math.floor(diffMs / 86400000)) + 'd', cls: 'badge-red', urgent: true, overdue: true };
+        if (diffHrs <= 24) return { label: 'Due within 24h', cls: 'badge-amber', urgent: true, overdue: false };
+        return { label: 'Due in ' + diffDays + 'd', cls: diffDays <= 5 ? 'badge-amber' : 'badge-blue', urgent: diffDays <= 5, overdue: false };
+      }
+
+      function compressImage(file, maxSize, cb) {
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var isImg = file.type && file.type.indexOf('image/') === 0;
+          if (!isImg) { cb(ev.target.result); return; }
+          var img = new Image();
+          img.onload = function () {
+            var w = img.width, h = img.height;
+            if (w > maxSize || h > maxSize) {
+              if (w > h) { h = Math.round(h * maxSize / w); w = maxSize; }
+              else { w = Math.round(w * maxSize / h); h = maxSize; }
+            }
+            var c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            cb(c.toDataURL('image/jpeg', 0.72));
+          };
+          img.onerror = function () { cb(ev.target.result); };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function getInitials(name) {
+        var parts = String(name || 'S').trim().split(/\s+/);
+        if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+        return parts[0].slice(0, 2).toUpperCase();
+      }
+      function renderAvatar(staff) {
+        if (staff.photo) return '<img src="' + esc(staff.photo) + '" alt="' + esc(staff.name) + '" />';
+        return '<span>' + esc(getInitials(staff.name)) + '</span>';
+      }
+
+      function hasExtendedDates(staff) {
+        if (!staff.tracker) return false;
+        return Object.keys(staff.tracker).some(function (k) {
+          var tr = staff.tracker[k] || {};
+          return Boolean(tr.extendedDueToFail) ||
+            (tr.annOje && tr.annOje.extDays > 0) ||
+            (tr.unOje && tr.unOje.extDays > 0);
+        });
+      }
+
+      /* Default data with ALL staff & OJE logs cleared */
+      function createDefaultData() {
+        return {
+          config: JSON.parse(JSON.stringify(DEFAULT_CONFIG)),
+          rules: JSON.parse(JSON.stringify(DEFAULT_RULES)),
+          admin: JSON.parse(JSON.stringify(DEFAULT_ADMIN)),
+          trainers: JSON.parse(JSON.stringify(DEFAULT_TRAINERS)),
+          stores: INITIAL_STORES.map(function (s) { return Object.assign({}, s); }),
+          stations: JSON.parse(JSON.stringify(INITIAL_STATIONS)),
+          trainerAssignments: JSON.parse(JSON.stringify(DEFAULT_TRAINER_ASSIGNMENTS)),
+          staff: [],
+          ojeLog: []
+        };
+      }
+
+      var data = safeGet(STORAGE_KEY, null);
+      if (!data || !Array.isArray(data.stores) || !Array.isArray(data.staff)) {
+        data = createDefaultData();
+        safeSet(STORAGE_KEY, data);
+      } else {
+        if (!data.config) data.config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+        if (!data.config.modules) data.config.modules = JSON.parse(JSON.stringify(DEFAULT_CONFIG.modules));
+        if (!data.rules) data.rules = JSON.parse(JSON.stringify(DEFAULT_RULES));
+        if (!data.admin) data.admin = JSON.parse(JSON.stringify(DEFAULT_ADMIN));
+        if (!Array.isArray(data.trainers)) data.trainers = JSON.parse(JSON.stringify(DEFAULT_TRAINERS));
+        if (!data.trainerAssignments) data.trainerAssignments = JSON.parse(JSON.stringify(DEFAULT_TRAINER_ASSIGNMENTS));
+        if (!Array.isArray(data.ojeLog)) data.ojeLog = [];
+      }
+
+      var ui = {
+        session: null,
+        activeTab: 'dashboard',
+        selectedStore: 'ALL',
+        theme: safeGet(THEME_KEY, data.config.defaultTheme || 'light') || 'light',
+        viewMode: safeGet(VIEW_KEY, data.config.defaultViewMode || 'desktop') || 'desktop',
+        adminSection: 'branding',
+        trainerSection: 'verify',
+        editStationId: 'cash',
+        ojeStaffId: '',
+        ojeStationId: 'cash',
+        ojeType: 'Announced',
+        ojeResults: {},
+        ojeSelfie: '',
+        ojeSelfieTime: '',
+        logFilterType: 'ALL',
+        logFilterStation: 'ALL',
+        staffSearch: '',
+        readNotifIds: [],
+        aiMessages: [
+          { role: 'ai', text: '👋 Ask me about store completion %, OJE date extensions, pending documents, or 30-day onboarding compliance.' }
+        ],
+        autoSync: safeGet(SYNC_AUTO_KEY, true) !== false,
+        toastTimer: null
+      };
+
+      /* Hook for Firebase live updates */
+      window.NIC_ON_REMOTE_UPDATE = function (remoteData) {
+        if (remoteData && Array.isArray(remoteData.stores)) {
+          data = remoteData;
+          if (!Array.isArray(data.staff)) data.staff = [];
+          if (!Array.isArray(data.ojeLog)) data.ojeLog = [];
+          render();
+        }
+      };
+
+      function applyThemeAndView() {
+        document.documentElement.setAttribute('data-theme', ui.theme);
+        document.body.classList.toggle('view-mobile-frame', ui.viewMode === 'mobile');
+        document.title = (data.config && data.config.appTitle ? data.config.appTitle : 'Natural Ice Cream') + ' Training Module';
+      }
+
+      function save(silent) {
+        var st = data.stores.find(function (s) { return s.code === ui.selectedStore; });
+        if (st) st.lastUpdated = todayISO();
+        safeSet(STORAGE_KEY, data);
+        if (ui.autoSync && window.NIC_CLOUD && typeof window.NIC_CLOUD.push === 'function') {
+          window.NIC_CLOUD.push(data);
+        }
+        if (!silent) showToast('✅ Saved');
+      }
+
+      function showToast(msg) {
+        var root = document.getElementById('toast-root');
+        if (!root) return;
+        root.innerHTML = '<div class="toast">' + esc(msg) + '</div>';
+        if (ui.toastTimer) clearTimeout(ui.toastTimer);
+        ui.toastTimer = setTimeout(function () { root.innerHTML = ''; }, 2600);
+      }
+
+      function closeModal() {
+        var root = document.getElementById('modal-root');
+        if (root) root.innerHTML = '';
+      }
+      function openModal(html) {
+        var root = document.getElementById('modal-root');
+        root.innerHTML = '<div class="modal-backdrop" id="modal-backdrop"><div class="modal-sheet">' + html + '</div></div>';
+        document.getElementById('modal-backdrop').addEventListener('click', function (e) {
+          if (e.target.id === 'modal-backdrop') closeModal();
+        });
+      }
+
+      function closePreviewModal() {
+        var root = document.getElementById('preview-modal-root');
+        if (root) root.innerHTML = '';
+      }
+
+      /* Full-Size Document / Photo Preview Modal */
+      function openDocumentPreviewModal(opts) {
+        var root = document.getElementById('preview-modal-root');
+        var fileData = opts.file || '';
+        if (!fileData) {
+          showToast('No file uploaded to preview');
+          return;
+        }
+        var label = opts.label || 'Document';
+        var fileName = opts.fileName || label;
+        var status = opts.status || 'Uploaded';
+        var statusCls = status === 'Done' || status === 'Uploaded' ? 'badge-green'
+          : status === 'Rejected' ? 'badge-red'
+          : status === 'Under Review' ? 'badge-amber'
+          : 'badge-blue';
+        var isImage = fileData.indexOf('data:image/') === 0;
+        var isPdf = fileData.indexOf('data:application/pdf') === 0 || String(fileName).toLowerCase().endsWith('.pdf');
+
+        var viewerHtml = '';
+        if (isImage) {
+          viewerHtml = '<img src="' + esc(fileData) + '" alt="' + esc(label) + '" class="doc-preview-img" />';
+        } else if (isPdf) {
+          viewerHtml =
+            '<iframe src="' + esc(fileData) + '" class="doc-preview-frame" title="' + esc(label) + '"></iframe>' +
+            '<div class="text-center mt-2"><a href="' + esc(fileData) + '" download="' + esc(fileName) + '" class="btn btn-primary btn-sm">📥 Download PDF</a></div>';
+        } else {
+          viewerHtml =
+            '<div class="card text-center" style="padding:24px;">' +
+            '<div class="font-bold text-sm mb-2">Preview unavailable for this file type.</div>' +
+            '<a href="' + esc(fileData) + '" download="' + esc(fileName) + '" class="btn btn-primary btn-sm">📥 Download File</a>' +
+            '</div>';
+        }
+
+        root.innerHTML =
+          '<div class="modal-backdrop top-layer" id="preview-backdrop">' +
+          '<div class="modal-sheet wide">' +
+          '<div class="flex justify-between items-center wrap gap-2 mb-3">' +
+          '<div>' +
+          '<div class="font-extrabold text-base">👁️ ' + esc(label) + '</div>' +
+          '<div class="text-xs text-muted">' + esc(fileName) + '</div>' +
+          '</div>' +
+          '<div class="flex items-center gap-2">' +
+          '<span class="badge ' + statusCls + '">' + esc(status) + '</span>' +
+          '<button type="button" class="btn btn-outline btn-sm" id="prev-close-btn">✕ Close</button>' +
+          '</div></div>' +
+          viewerHtml +
+          '<div class="flex justify-end gap-2 mt-3">' +
+          '<a href="' + esc(fileData) + '" download="' + esc(fileName) + '" class="btn btn-soft btn-sm">📥 Download</a>' +
+          '<button type="button" class="btn btn-outline btn-sm" id="prev-close-btn-2">Close</button>' +
+          '</div>' +
+          '</div></div>';
+
+        document.getElementById('prev-close-btn').onclick = closePreviewModal;
+        document.getElementById('prev-close-btn-2').onclick = closePreviewModal;
+        document.getElementById('preview-backdrop').addEventListener('click', function (e) {
+          if (e.target.id === 'preview-backdrop') closePreviewModal();
+        });
+      }
+
+      function closeConfirmModal() {
+        var root = document.getElementById('confirm-modal-root');
+        if (root) root.innerHTML = '';
+      }
+
+      /* Dedicated Delete Staff Confirmation Modal */
+      function confirmDeleteStaff(staffId, onDeleted) {
+        var s = data.staff.find(function (x) { return x.id === staffId; });
+        if (!s) return;
+        var root = document.getElementById('confirm-modal-root');
+        var ojeCount = data.ojeLog.filter(function (r) { return r.staffId === s.id; }).length;
+        root.innerHTML =
+          '<div class="modal-backdrop top-layer" id="confirm-backdrop">' +
+          '<div class="modal-sheet compact">' +
+          '<div class="flex justify-between items-center mb-2">' +
+          '<div class="font-extrabold text-base text-red">🗑️ Delete Staff Member</div>' +
+          '<button type="button" class="btn btn-outline btn-sm" id="conf-x">✕</button>' +
+          '</div>' +
+          '<div class="text-sm mb-3">Delete <b>' + esc(s.name) + '</b>? This will also remove their OJE logs' +
+          (ojeCount > 0 ? ' (<b>' + ojeCount + '</b> record' + (ojeCount === 1 ? '' : 's') + ')' : '') + '.</div>' +
+          '<div class="flex justify-end gap-2">' +
+          '<button type="button" class="btn btn-outline" id="conf-cancel">Cancel</button>' +
+          '<button type="button" class="btn btn-danger" id="conf-yes">🗑️ Delete</button>' +
+          '</div>' +
+          '</div></div>';
+
+        document.getElementById('conf-x').onclick = closeConfirmModal;
+        document.getElementById('conf-cancel').onclick = closeConfirmModal;
+        document.getElementById('confirm-backdrop').addEventListener('click', function (e) {
+          if (e.target.id === 'confirm-backdrop') closeConfirmModal();
+        });
+        document.getElementById('conf-yes').onclick = function () {
+          data.staff = data.staff.filter(function (x) { return x.id !== s.id; });
+          data.ojeLog = data.ojeLog.filter(function (r) { return r.staffId !== s.id; });
+          if (ui.ojeStaffId === s.id) ui.ojeStaffId = '';
+          save(true);
+          closeConfirmModal();
+          if (typeof onDeleted === 'function') onDeleted();
+          showToast('🗑️ Deleted ' + s.name);
+          render();
+        };
+      }
+
+      function getAccessibleStores() {
+        if (!ui.session) return data.stores.slice();
+        if (ui.session.role === 'admin') return data.stores.slice();
+        if (ui.session.role === 'trainer') {
+          var assigned = (data.trainerAssignments && data.trainerAssignments[ui.session.userId]) || [];
+          return data.stores.filter(function (s) { return assigned.indexOf(s.code) !== -1; });
+        }
+        return data.stores.filter(function (s) { return s.code === ui.session.storeCode; });
+      }
+
+      function getVisibleStaff() {
+        var allowed = getAccessibleStores().map(function (s) { return s.code; });
+        var base = data.staff.filter(function (s) { return allowed.indexOf(s.storeCode) !== -1; });
+        if (ui.session && ui.session.role === 'store') {
+          return base.filter(function (s) { return s.storeCode === ui.session.storeCode; });
+        }
+        if (ui.selectedStore === 'ALL') return base;
+        return base.filter(function (s) { return s.storeCode === ui.selectedStore; });
+      }
+
+      function calcStoreCompletion(storeCode) {
+        var allowed = getAccessibleStores().map(function (s) { return s.code; });
+        var list = storeCode === 'ALL'
+          ? data.staff.filter(function (s) { return allowed.indexOf(s.storeCode) !== -1; })
+          : data.staff.filter(function (s) { return s.storeCode === storeCode; });
+        var stObj = data.stores.find(function (s) { return s.code === storeCode; });
+        var autoPlanned = list.length * 2;
+        var planned = (stObj && stObj.plannedOverride !== null && stObj.plannedOverride !== '') ? Number(stObj.plannedOverride) : autoPlanned;
+        var conducted = data.ojeLog.filter(function (r) {
+          if (storeCode === 'ALL') return allowed.indexOf(r.storeCode) !== -1;
+          return r.storeCode === storeCode;
+        }).length;
+        var pct = planned > 0 ? Math.min(100, Math.round((conducted / planned) * 100)) : null;
+        return { team: list.length, planned: planned, autoPlanned: autoPlanned, conducted: conducted, pct: pct, reason: (stObj && stObj.reason) || '' };
+      }
+
+      function buildNotifications() {
+        var list = [];
+        data.staff.forEach(function (s) {
+          ensureStaffOnboarding(s);
+          var dl = docDeadlineInfo(s);
+          if (dl.overdue) {
+            list.push({ id: 'ov_' + s.id, title: 'Overdue Onboarding Docs', desc: s.name + ' (' + s.storeCode + ') — ' + dl.label });
+          } else if (dl.urgent) {
+            list.push({ id: 'up_' + s.id, title: 'Onboarding Deadline Reminder', desc: s.name + ' (' + s.storeCode + ') — ' + dl.label });
+          }
+          VERIFIABLE_DOCS.forEach(function (d) {
+            if (s.docs[d.id] && s.docs[d.id].status === 'Under Review') {
+              list.push({ id: 'ur_' + s.id + '_' + d.id, title: 'Document Awaiting Verification', desc: s.name + ' (' + s.storeCode + ') — ' + d.label });
+            }
+          });
+          if (hasExtendedDates(s)) {
+            list.push({ id: 'ext_' + s.id, title: 'Dates Extended (OJE < ' + data.rules.ojePassCutoff + '%)', desc: s.name + ' (' + s.storeCode + ') — training dates extended' });
+          }
+        });
+        return list;
+      }
+
+      function renderLogin() {
+        return (
+          '<div class="login-shell">' +
+          '<div class="login-card">' +
+          '<div class="login-header">' +
+          '<div class="flex justify-end gap-1 mb-2">' +
+          '<button type="button" class="icon-btn" data-action="toggle-view">' + (ui.viewMode === 'mobile' ? '💻' : '📱') + '</button>' +
+          '<button type="button" class="icon-btn" data-action="toggle-theme">' + (ui.theme === 'dark' ? '☀️' : '🌙') + '</button>' +
+          '</div>' +
+          '<div class="font-extrabold text-xl">' + esc(data.config.appTitle) + '</div>' +
+          '<div style="font-size:11px;letter-spacing:2.4px;text-transform:uppercase;opacity:0.9;margin-top:2px;">' + esc(data.config.tagline) + '</div>' +
+          '<div style="font-size:12.5px;margin-top:6px;opacity:0.95;">' + esc(data.config.subtitle) + '</div>' +
+          '</div>' +
+          '<div class="login-body">' +
+          '<form id="unified-login-form" class="flex-col gap-3">' +
+          '<div><label class="label">Login ID</label><input id="login-user" class="input" placeholder="Enter Login ID" autocomplete="username" required /></div>' +
+          '<div><label class="label">Password</label><div class="flex gap-2">' +
+          '<input id="login-pass" type="password" class="input" placeholder="Enter Password" autocomplete="current-password" required />' +
+          '<button type="button" class="btn btn-outline btn-sm" style="min-height:38px;" data-action="toggle-pass">Show</button>' +
+          '</div></div>' +
+          '<button type="submit" class="btn btn-primary w-full mt-1">🔐 Sign In</button>' +
+          '</form>' +
+          '</div></div></div>'
+        );
+      }
+
+      function renderHeader() {
+        var notifs = buildNotifications();
+        var unread = notifs.filter(function (n) { return ui.readNotifIds.indexOf(n.id) === -1; }).length;
+        var isAdmin = ui.session && ui.session.role === 'admin';
+        var isTrainer = ui.session && ui.session.role === 'trainer';
+        var mods = data.config.modules || {};
+
+        var navItems = [
+          { id: 'dashboard', label: '🏠 Dashboard' },
+          { id: 'tracker', label: '📊 Training Tracker' }
+        ];
+        if (mods.completion !== false) navItems.push({ id: 'completion', label: '📈 Completion Data' });
+        navItems.push({ id: 'oje', label: '✅ OJE Checklist' });
+        if (mods.ojelog !== false) navItems.push({ id: 'ojelog', label: '🧾 OJE Done' });
+        navItems.push({ id: 'staff', label: '👥 Staff' });
+        if (mods.ai !== false) navItems.push({ id: 'ai', label: '🤖 AI Coach' });
+        if (isTrainer) navItems.push({ id: 'trainerhub', label: '🧰 Trainer Hub' });
+        if (isAdmin) navItems.push({ id: 'admin', label: '⚙️ App Settings' });
+
+        return (
+          '<header class="app-header">' +
+          '<div class="header-inner">' +
+          '<div>' +
+          '<div class="font-extrabold text-sm" style="line-height:1.15;">' + esc(data.config.appTitle) + '</div>' +
+          '<div class="text-xs" style="opacity:0.86;">' + esc(ui.session.userLabel) + '</div>' +
+          '</div>' +
+          '<div class="flex items-center gap-2">' +
+          '<button type="button" class="sync-pill" data-action="toggle-sync"><span class="sync-dot ' + (ui.autoSync ? 'synced' : 'offline') + '"></span>' + (ui.autoSync ? 'Synced' : 'Offline') + '</button>' +
+          '<button type="button" class="icon-btn" data-action="toggle-view" title="Toggle Phone Preview">' + (ui.viewMode === 'mobile' ? '💻' : '📱') + '</button>' +
+          '<button type="button" class="icon-btn" data-action="toggle-theme" title="Toggle Theme">' + (ui.theme === 'dark' ? '☀️' : '🌙') + '</button>' +
+          '<button type="button" class="icon-btn" data-action="open-notifs" title="Notifications">🔔' + (unread > 0 ? '<span class="bell-badge">' + unread + '</span>' : '') + '</button>' +
+          '<button type="button" class="icon-btn" data-action="logout" title="Sign Out">🚪</button>' +
+          '</div></div>' +
+          '<nav class="desktop-nav"><div class="desktop-nav-inner">' +
+          navItems.map(function (n) {
+            return '<button type="button" class="' + (ui.activeTab === n.id ? 'active' : '') + '" data-action="tab" data-tab="' + n.id + '">' + n.label + '</button>';
+          }).join('') +
+          '</div></nav></header>'
+        );
+      }
+
+      function renderMobileNav() {
+        var items = [
+          { id: 'dashboard', ico: '🏠', label: 'Home' },
+          { id: 'tracker', ico: '📊', label: 'Tracker' },
+          { id: 'oje', ico: '✅', label: 'OJE' },
+          { id: 'staff', ico: '👥', label: 'Staff' }
+        ];
+        if (ui.session && ui.session.role === 'admin') items.push({ id: 'admin', ico: '⚙️', label: 'Settings' });
+        else if (ui.session && ui.session.role === 'trainer') items.push({ id: 'trainerhub', ico: '🧰', label: 'Hub' });
+        else items.push({ id: 'completion', ico: '📈', label: 'Report' });
+
+        return (
+          '<nav class="mobile-nav">' +
+          items.map(function (n) {
+            return '<button type="button" class="' + (ui.activeTab === n.id ? 'active' : '') + '" data-action="tab" data-tab="' + n.id + '"><span class="m-ico">' + n.ico + '</span><span>' + n.label + '</span></button>';
+          }).join('') +
+          '</nav>'
+        );
+      }
+
+      function renderStoreBar() {
+        var accessible = getAccessibleStores();
+        if (ui.session && ui.session.role === 'store') {
+          var st = data.stores.find(function (x) { return x.code === ui.selectedStore; });
+          return (
+            '<div class="store-bar justify-between">' +
+            '<span class="font-bold text-sm text-green">Outlet: ' + esc(st ? st.name + ' (' + st.code + ')' : ui.selectedStore) + '</span>' +
+            '<div class="flex items-center gap-2">' +
+            '<span class="badge badge-green">' + getVisibleStaff().length + ' Staff</span>' +
+            '<button type="button" class="btn btn-primary btn-sm" data-action="open-add-staff">➕ Add Staff</button>' +
+            '</div></div>'
+          );
+        }
+        return (
+          '<div class="store-bar justify-between">' +
+          '<div class="flex items-center gap-2 wrap">' +
+          '<span class="font-bold text-sm text-green">🔍 Outlet:</span>' +
+          '<select id="store-selector" class="select" style="width:auto;min-width:190px;padding:6px 10px;">' +
+          '<option value="ALL"' + (ui.selectedStore === 'ALL' ? ' selected' : '') + '>All Assigned Outlets</option>' +
+          accessible.map(function (s) {
+            return '<option value="' + esc(s.code) + '"' + (ui.selectedStore === s.code ? ' selected' : '') + '>' + esc(s.name) + ' (' + esc(s.code) + ')</option>';
+          }).join('') +
+          '</select></div>' +
+          '<div class="flex gap-2">' +
+          '<button type="button" class="btn btn-outline btn-sm" data-action="export-csv">📥 CSV</button>' +
+          '<button type="button" class="btn btn-primary btn-sm" data-action="open-add-staff">➕ Add Staff</button>' +
+          '</div></div>'
+        );
+      }
+
+      function renderDashboard() {
+        var staffList = getVisibleStaff();
+        var accessibleStores = getAccessibleStores();
+        var total = staffList.length;
+        var active = staffList.filter(function (s) { return !hasExtendedDates(s); }).length;
+        var extended = staffList.filter(function (s) { return hasExtendedDates(s); }).length;
+        var avgProfile = total ? Math.round(staffList.reduce(function (sum, s) { return sum + calcProfileCompletion(s).pct; }, 0) / total) : 0;
+        var comp = calcStoreCompletion(ui.selectedStore);
+        var mods = data.config.modules || {};
+
+        var quickLinks = [
+          { tab: 'tracker', ico: '📊', title: 'Training Tracker', desc: '7 stations • 3 columns • OJE dates' },
+          { tab: 'oje', ico: '✅', title: 'OJE Checklist', desc: 'Official sheets, selfie & signature' },
+          { tab: 'staff', ico: '👥', title: 'Staff Profiles', desc: '9 mandatory items & 30d deadline' }
+        ];
+        if (mods.completion !== false) quickLinks.push({ tab: 'completion', ico: '📈', title: 'Completion Data', desc: 'Excel summary report' });
+        if (mods.ojelog !== false) quickLinks.push({ tab: 'ojelog', ico: '🧾', title: 'OJE Done', desc: 'Audit table & report' });
+        if (mods.ai !== false) quickLinks.push({ tab: 'ai', ico: '🤖', title: 'AI Coach', desc: 'SOP & compliance guidance' });
+        if (ui.session && ui.session.role === 'trainer') quickLinks.push({ tab: 'trainerhub', ico: '🧰', title: 'Trainer Hub', desc: 'Add stores, trainers & verify docs' });
+        if (ui.session && ui.session.role === 'admin') quickLinks.push({ tab: 'admin', ico: '⚙️', title: 'App Settings', desc: 'Complete admin configuration' });
+
+        return (
+          renderStoreBar() +
+          '<div class="grid-kpi mb-3">' +
+          '<div class="kpi-card"><div class="label">Total Staff</div><div class="kpi-val">' + total + '</div></div>' +
+          '<div class="kpi-card"><div class="label">On Schedule</div><div class="kpi-val">' + active + '</div></div>' +
+          '<div class="kpi-card"><div class="label">Dates Extended</div><div class="kpi-val text-red">' + extended + '</div></div>' +
+          '<div class="kpi-card"><div class="label">Avg Profile Done</div><div class="kpi-val">' + avgProfile + '%</div></div>' +
+          '<div class="kpi-card"><div class="label">OJE Completion</div><div class="kpi-val">' + (comp.pct !== null ? comp.pct + '%' : '—') + '</div></div>' +
+          '</div>' +
+          '<div class="card mb-3">' +
+          '<div class="font-extrabold text-base mb-2">🚀 Quick Access Modules</div>' +
+          '<div class="grid-3">' +
+          quickLinks.map(function (q) {
+            return '<button type="button" class="quick-card" data-action="tab" data-tab="' + q.tab + '">' +
+              '<div class="quick-ico">' + q.ico + '</div>' +
+              '<div><div class="font-bold text-sm">' + q.title + '</div><div class="text-xs text-muted">' + q.desc + '</div></div>' +
+              '</button>';
+          }).join('') +
+          '</div></div>' +
+          '<div class="card">' +
+          '<div class="font-extrabold text-base mb-2">Outlet Status</div>' +
+          '<div class="grid-3">' +
+          accessibleStores.map(function (s) {
+            var sc = calcStoreCompletion(s.code);
+            return '<div class="flex justify-between items-center" style="padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);">' +
+              '<div><div class="font-bold text-sm">' + esc(s.name) + '</div><div class="text-xs text-muted">' + sc.team + ' staff • ' + (sc.pct !== null ? sc.pct + '%' : '—') + ' OJE • ' + (s.lastUpdated || 'Pending') + '</div></div>' +
+              '<span class="badge ' + (s.lastUpdated ? 'badge-green' : 'badge-amber') + '">' + esc(s.code) + '</span>' +
+              '</div>';
+          }).join('') +
+          '</div></div>'
+        );
+      }
+
+      /* Yellow-header Completion Data Report */
+      function renderCompletion() {
+        var accessible = getAccessibleStores();
+        var filteredStores = ui.selectedStore === 'ALL'
+          ? accessible
+          : accessible.filter(function (s) { return s.code === ui.selectedStore; });
+        var stObj = ui.selectedStore !== 'ALL' ? data.stores.find(function (s) { return s.code === ui.selectedStore; }) : null;
+        var summary = calcStoreCompletion(ui.selectedStore);
+        var canEditReason = ui.session && (ui.session.role === 'admin' || ui.session.role === 'trainer' || ui.session.role === 'store');
+
+        return (
+          renderStoreBar() +
+          '<div class="card mb-3">' +
+          '<div class="flex justify-between items-center wrap gap-2 mb-2">' +
+          '<div class="font-extrabold text-base">📈 Completion Data Report</div>' +
+          '<span class="badge badge-green">Overall: ' + (summary.pct !== null ? summary.pct + '%' : '—') + ' (' + summary.conducted + '/' + summary.planned + ')</span>' +
+          '</div>' +
+          '<div class="progress-track mb-3"><div class="progress-fill" style="width:' + (summary.pct || 0) + '%;"></div></div>' +
+          '<div class="table-wrap"><table class="sheet-table"><thead><tr>' +
+          '<th>Sno.</th><th>Store Name</th><th>Total Team member</th><th>Total OJEs</th><th>Actual OJEs Done</th><th>Completion %</th><th>Reason</th>' +
+          '</tr></thead><tbody>' +
+          filteredStores.map(function (s, idx) {
+            var sc = calcStoreCompletion(s.code);
+            var curPreset = s.reasonPreset || (REASON_PRESETS.indexOf(s.reason || '') !== -1 ? (s.reason || '') : (s.reason ? 'Other' : ''));
+            var reasonCell = canEditReason
+              ? '<div class="flex-col gap-1" style="min-width:190px;text-align:left;">' +
+                '<div class="flex gap-1 items-center">' +
+                '<select class="select" style="padding:5px 7px;font-size:11.5px;" data-row-reason="' + esc(s.code) + '">' +
+                REASON_PRESETS.map(function (r) {
+                  return '<option value="' + esc(r) + '"' + (curPreset === r ? ' selected' : '') + '>' + (r || '— Select reason —') + '</option>';
+                }).join('') +
+                '</select>' +
+                '<button type="button" class="btn btn-primary btn-sm" data-action="save-row-reason" data-code="' + esc(s.code) + '">Save</button>' +
+                '</div>' +
+                (curPreset === 'Other'
+                  ? '<input class="input" style="padding:5px 7px;font-size:11.5px;" data-row-reason-other="' + esc(s.code) + '" placeholder="Specify reason..." value="' + esc(s.reason || '') + '" />'
+                  : (s.reason && s.reason !== curPreset ? '<div class="text-xs text-muted">' + esc(s.reason) + '</div>' : '')) +
+                '</div>'
+              : esc(s.reason || curPreset || '—');
+            return '<tr>' +
+              '<td>' + (idx + 1) + '</td>' +
+              '<td class="text-left font-bold">' + esc(s.name) + '</td>' +
+              '<td>' + sc.team + '</td>' +
+              '<td>' + sc.planned + '</td>' +
+              '<td>' + sc.conducted + '</td>' +
+              '<td class="font-extrabold ' + (sc.pct === 100 ? 'oje-announced' : '') + '">' + (sc.pct !== null ? sc.pct + '%' : '—') + '</td>' +
+              '<td class="text-left">' + reasonCell + '</td>' +
+              '</tr>';
+          }).join('') +
+          '</tbody></table></div></div>' +
+          (stObj && canEditReason
+            ? '<div class="card">' +
+              '<div class="font-extrabold text-base mb-2">✏️ Update Reason &amp; Details (' + esc(stObj.name) + ')</div>' +
+              '<div class="grid-2 gap-3 mb-3">' +
+              (ui.session.role === 'admin'
+                ? '<div><label class="label">Total OJEs Override (Auto: ' + summary.autoPlanned + ')</label><input id="comp-override" type="number" class="input" value="' + (stObj.plannedOverride !== null ? esc(stObj.plannedOverride) : '') + '" /></div>'
+                : '') +
+              '<div><label class="label">Reason Preset</label><select id="comp-preset" class="select">' +
+              REASON_PRESETS.map(function (r) {
+                var sel = (stObj.reasonPreset || '') === r ? ' selected' : '';
+                return '<option value="' + esc(r) + '"' + sel + '>' + (r || '— Select reason —') + '</option>';
+              }).join('') +
+              '</select></div></div>' +
+              '<div class="mb-3"><label class="label">Reason Details / Remarks</label><textarea id="comp-reason" rows="2" class="textarea" placeholder="Add remarks if Other or additional details...">' + esc(stObj.reason || '') + '</textarea></div>' +
+              '<button type="button" class="btn btn-primary" data-action="save-completion">💾 Save Completion Details</button>' +
+              '</div>'
+            : ''
+          )
+        );
+      }
+
+      /* Yellow-header OJE Done Report */
+      function renderOJELog() {
+        var allowed = getAccessibleStores().map(function (s) { return s.code; });
+        var logs = data.ojeLog.filter(function (r) {
+          var okAllowed = allowed.indexOf(r.storeCode) !== -1;
+          var okStore = ui.selectedStore === 'ALL' || r.storeCode === ui.selectedStore;
+          var okType = ui.logFilterType === 'ALL' || r.type.toUpperCase() === ui.logFilterType.toUpperCase();
+          var okSt = ui.logFilterStation === 'ALL' || r.stationId === ui.logFilterStation;
+          return okAllowed && okStore && okType && okSt;
+        });
+
+        return (
+          renderStoreBar() +
+          '<div class="card mb-3 flex wrap gap-2 items-center justify-between">' +
+          '<div class="flex wrap gap-2 items-center">' +
+          '<select id="log-type" class="select" style="width:auto;min-width:150px;">' +
+          '<option value="ALL"' + (ui.logFilterType === 'ALL' ? ' selected' : '') + '>All A/U Types</option>' +
+          '<option value="ANNOUNCED"' + (ui.logFilterType === 'ANNOUNCED' ? ' selected' : '') + '>ANNOUNCED</option>' +
+          '<option value="UNANNOUNCED"' + (ui.logFilterType === 'UNANNOUNCED' ? ' selected' : '') + '>UNANNOUNCED</option>' +
+          '</select>' +
+          '<select id="log-station" class="select" style="width:auto;min-width:170px;">' +
+          '<option value="ALL"' + (ui.logFilterStation === 'ALL' ? ' selected' : '') + '>All Sections</option>' +
+          data.stations.map(function (st) {
+            return '<option value="' + esc(st.id) + '"' + (ui.logFilterStation === st.id ? ' selected' : '') + '>' + esc(st.label) + '</option>';
+          }).join('') +
+          '</select>' +
+          '<span class="badge badge-green">' + logs.length + ' Records</span>' +
+          '</div>' +
+          '<button type="button" class="btn btn-outline btn-sm" data-action="export-oje-csv">📥 Export OJE CSV</button>' +
+          '</div>' +
+          '<div class="table-wrap"><table class="sheet-table"><thead><tr>' +
+          '<th>SNO.</th><th>NAME</th><th>DATE</th><th>SECTION OJE</th><th>A/U</th><th>SCORE %</th><th>MANAGER</th>' +
+          '</tr></thead><tbody>' +
+          (logs.map(function (r, idx) {
+            var isAnn = String(r.type).toUpperCase() === 'ANNOUNCED';
+            return '<tr>' +
+              '<td>' + (idx + 1) + '</td>' +
+              '<td class="text-left font-bold">' + esc(r.staffName) + '</td>' +
+              '<td>' + esc(r.date) + '</td>' +
+              '<td>' + esc(r.stationLabel) + '</td>' +
+              '<td>' + esc(String(r.type).toUpperCase()) + '</td>' +
+              '<td class="font-extrabold ' + (isAnn ? 'oje-announced' : 'oje-unannounced') + '">' + esc(r.score) + '%</td>' +
+              '<td>' + esc(r.by) + '</td>' +
+              '</tr>';
+          }).join('') || '<tr><td colspan="7" style="padding:18px;">No OJE records match filter.</td></tr>') +
+          '</tbody></table></div>'
+        );
+      }
+
+      /* Plain 3-Column 7-Station Training Tracker */
+      function renderTracker() {
+        var staffList = getVisibleStaff();
+        if (!staffList.length) {
+          return (
+            renderStoreBar() +
+            '<div class="card empty-state">' +
+            '<div style="font-size:36px;">📊</div>' +
+            '<div class="font-extrabold text-base">No staff members yet</div>' +
+            '<div class="text-sm text-muted">Add staff members to start tracking their 7-station training progress and OJE dates.</div>' +
+            '<button type="button" class="btn btn-primary mt-1" data-action="open-add-staff">➕ Add Staff</button>' +
+            '</div>'
+          );
+        }
+
+        var head1 =
+          '<th rowspan="2" class="sticky-col col-sno">S.NO.</th>' +
+          '<th rowspan="2" class="sticky-col col-name">NAME (DOJ)</th>' +
+          '<th rowspan="2" class="sticky-col col-role">ROLE</th>' +
+          '<th rowspan="2" class="sticky-col col-status">STATUS</th>' +
+          data.stations.map(function (st) {
+            return '<th colspan="3" class="station-head">' + esc(st.label) + ' <span style="font-weight:600;opacity:0.75;">(' + esc(st.month) + ')</span></th>';
+          }).join('');
+
+        var head2 = data.stations.map(function () {
+          return (
+            '<th class="sub-head">SOPs (3 Days)</th>' +
+            '<th class="sub-head">Work with Buddy Trainer (7 Days)</th>' +
+            '<th class="sub-head">Self Work on Station (20 Days)</th>'
+          );
+        }).join('');
+
+        var rows = staffList.map(function (s, idx) {
+          var extended = hasExtendedDates(s);
+          return (
+            '<tr>' +
+            '<td class="sticky-col col-sno font-bold">' + (idx + 1) + '</td>' +
+            '<td class="sticky-col col-name">' +
+            (s.completedAll7 ? '<span style="color:#dc2626;font-weight:900;margin-right:4px;">R</span>' : '') +
+            '<span class="font-bold" style="cursor:pointer;text-decoration:underline dotted;" data-action="open-staff-profile" data-id="' + esc(s.id) + '">' + esc(s.name) + '</span>' +
+            '<div class="text-xs text-muted">DOJ: ' + esc(formatShortDate(s.doj)) + ' • ' + esc(s.storeCode) + '</div>' +
+            '</td>' +
+            '<td class="sticky-col col-role"><button type="button" class="desig-btn desig-' + esc(s.role) + '" data-action="cycle-role" data-id="' + esc(s.id) + '">' + esc(s.role) + '</button></td>' +
+            '<td class="sticky-col col-status">' +
+            (extended
+              ? '<button type="button" class="badge badge-amber" data-action="toggle-cycle2" data-id="' + esc(s.id) + '">Dates Extended</button>'
+              : '<button type="button" class="badge badge-green" data-action="toggle-cycle2" data-id="' + esc(s.id) + '">' + (s.completedAll7 ? 'Cycle 2' : 'Active') + '</button>') +
+            '</td>' +
+            data.stations.map(function (st) {
+              var tr = (s.tracker && s.tracker[st.id]) || {};
+              var sop = tr.sop || { status: 'Pending', end: '' };
+              var bud = tr.buddy || { status: 'Pending', end: '' };
+              var self = tr.self || { status: 'Pending', end: '' };
+              var ann = tr.annOje || { score: null, date: '', extDays: 0 };
+              var unn = tr.unOje || { score: null, date: '', extDays: 0 };
+
+              var sopText = sop.end || (sop.status === 'Done' ? 'Done' : '—');
+              var buddyMain = bud.end || (bud.status === 'Done' ? 'Done' : '—');
+              var buddyOjeHtml = ann.date
+                ? '<div class="oje-announced" style="font-size:10px;margin-top:2px;">Announced: ' + esc(ann.date) + (ann.score != null ? ' (' + esc(ann.score) + '%)' : '') + '</div>'
+                : '';
+              var buddyExtHtml = (ann.extDays > 0 || tr.extendedDueToFail)
+                ? '<div class="date-extended">Dates Extended (+' + (ann.extDays || data.rules.annFailExtDays) + 'd)</div>'
+                : '';
+
+              var selfMain = self.end || (self.status === 'Done' ? 'Done' : '—');
+              var selfOjeHtml = unn.date
+                ? '<div class="oje-unannounced" style="font-size:10px;margin-top:2px;">Unannounced: ' + esc(unn.date) + (unn.score != null ? ' (' + esc(unn.score) + '%)' : '') + '</div>'
+                : '';
+              var selfExtHtml = unn.extDays > 0
+                ? '<div class="date-extended">Dates Extended (+' + unn.extDays + 'd)</div>'
+                : '';
+
+              return (
+                '<td class="cell-btn" data-action="edit-phase" data-id="' + esc(s.id) + '" data-st="' + esc(st.id) + '" data-phase="sop"><div class="font-bold">' + esc(sopText) + '</div></td>' +
+                '<td class="cell-btn" data-action="edit-phase" data-id="' + esc(s.id) + '" data-st="' + esc(st.id) + '" data-phase="buddy"><div class="font-bold">' + esc(buddyMain) + '</div>' + buddyOjeHtml + buddyExtHtml + '</td>' +
+                '<td class="cell-btn" data-action="edit-phase" data-id="' + esc(s.id) + '" data-st="' + esc(st.id) + '" data-phase="self"><div class="font-bold">' + esc(selfMain) + '</div>' + selfOjeHtml + selfExtHtml + '</td>'
+              );
+            }).join('') +
+            '</tr>'
+          );
+        }).join('');
+
+        return (
+          renderStoreBar() +
+          '<div class="card mb-2 text-xs flex wrap gap-3 items-center">' +
+          '<span class="oje-announced">Green: Announced OJE Date</span>' +
+          '<span class="oje-unannounced">Blue: Unannounced OJE Date</span>' +
+          '<span><b style="color:#dc2626;">R</b> before name: Completed all 7 stations, re-training</span>' +
+          '<span class="date-extended">Dates Extended: OJE below ' + esc(data.rules.ojePassCutoff) + '%</span>' +
+          '</div>' +
+          '<div class="table-wrap"><table class="matrix"><thead><tr>' + head1 + '</tr><tr>' + head2 + '</tr></thead><tbody>' +
+          rows +
+          '</tbody></table></div>'
+        );
+      }
+
+      /* OJE Checklist */
+      function renderOJE() {
+        var staffList = getVisibleStaff();
+        if (!staffList.length) {
+          return (
+            renderStoreBar() +
+            '<div class="card empty-state">' +
+            '<div style="font-size:36px;">✅</div>' +
+            '<div class="font-extrabold text-base">No staff available for OJE</div>' +
+            '<div class="text-sm text-muted">Add staff members first to conduct Announced or Unannounced OJEs.</div>' +
+            '<button type="button" class="btn btn-primary mt-1" data-action="open-add-staff">➕ Add Staff</button>' +
+            '</div>'
+          );
+        }
+        var ym = currentYearMonth();
+        var nextElig = nextMonthEligibility();
+
+        var eligibleStaff = staffList.filter(function (s) {
+          return !hasMonthlyOje(s.id, ui.ojeType, ym);
+        });
+        var completedStaff = staffList.filter(function (s) {
+          return hasMonthlyOje(s.id, ui.ojeType, ym) || (hasMonthlyOje(s.id, 'Announced', ym) && hasMonthlyOje(s.id, 'Unannounced', ym));
+        });
+
+        if (eligibleStaff.length && (!ui.ojeStaffId || !eligibleStaff.some(function (s) { return s.id === ui.ojeStaffId; }))) {
+          ui.ojeStaffId = eligibleStaff[0].id;
+        } else if (!eligibleStaff.length) {
+          ui.ojeStaffId = '';
+        }
+
+        var stObj = data.stations.find(function (s) { return s.id === ui.ojeStationId; }) || data.stations[0];
+        var pts = stObj ? stObj.checklist : [];
+        var passCnt = pts.filter(function (_, i) { return ui.ojeResults[i] === 'pass'; }).length;
+        var scorePct = pts.length ? Math.round((passCnt / pts.length) * 100) : 0;
+        var cutoff = Number(data.rules.ojePassCutoff || 90);
+        var extDays = scorePct < cutoff
+          ? (ui.ojeType === 'Announced' ? Number(data.rules.annFailExtDays || 7) : Number(data.rules.unFailExtDays || 15))
+          : 0;
+
+        return (
+          renderStoreBar() +
+          '<div class="card mb-3">' +
+          '<div class="grid-3 gap-3 mb-3">' +
+          '<div><label class="label">Eligible Staff (' + esc(ui.ojeType) + ' — ' + esc(ym) + ')</label>' +
+          (eligibleStaff.length
+            ? '<select id="oje-staff" class="select">' +
+              eligibleStaff.map(function (s) {
+                return '<option value="' + esc(s.id) + '"' + (ui.ojeStaffId === s.id ? ' selected' : '') + '>' + esc(s.name) + ' (' + esc(s.storeCode) + ')</option>';
+              }).join('') +
+              '</select>'
+            : '<div class="input text-xs text-muted" style="background:var(--amber-soft);color:#92400e;font-weight:700;">All staff completed ' + esc(ui.ojeType) + ' OJE this month</div>'
+          ) +
+          '</div>' +
+          '<div><label class="label">OJE Type (1/Month Limit)</label><select id="oje-type" class="select">' +
+          '<option value="Announced"' + (ui.ojeType === 'Announced' ? ' selected' : '') + '>Announced (Green Date)</option>' +
+          '<option value="Unannounced"' + (ui.ojeType === 'Unannounced' ? ' selected' : '') + '>Unannounced (Blue Date)</option>' +
+          '</select></div>' +
+          '<div class="flex items-center justify-between" style="padding:8px 12px;border-radius:10px;border:1px solid var(--border);">' +
+          '<span class="font-bold text-sm">Live Score (' + passCnt + '/' + pts.length + ')</span>' +
+          '<span class="font-extrabold text-xl ' + (scorePct >= cutoff ? 'oje-announced' : 'text-red') + '">' + scorePct + '%</span>' +
+          '</div></div>' +
+
+          (completedStaff.length
+            ? '<div class="card mb-3" style="padding:10px 12px;background:var(--green-soft);">' +
+              '<div class="flex justify-between items-center wrap gap-2 mb-2">' +
+              '<div class="font-extrabold text-xs text-green">⏳ Completed / Next Eligible OJE Countdown (' + esc(ym) + ')</div>' +
+              '<span class="badge badge-blue">' + nextElig.daysRemaining + ' day' + (nextElig.daysRemaining === 1 ? '' : 's') + ' left until ' + esc(nextElig.dateLabel) + '</span>' +
+              '</div>' +
+              '<div class="flex-col gap-1">' +
+              completedStaff.map(function (cs) {
+                var doneAnn = hasMonthlyOje(cs.id, 'Announced', ym);
+                var doneUn = hasMonthlyOje(cs.id, 'Unannounced', ym);
+                var msg = (doneAnn && doneUn)
+                  ? 'Both Announced & Unannounced done — next eligible in ' + nextElig.daysRemaining + ' days (' + nextElig.dateLabel + ')'
+                  : 'Next ' + (doneAnn ? 'Announced' : 'Unannounced') + ' OJE eligible in ' + nextElig.daysRemaining + ' days — ' + nextElig.dateLabel;
+                return '<div class="flex justify-between items-center wrap gap-2" style="font-size:11.5px;padding:6px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--border);">' +
+                  '<span class="font-bold">' + esc(cs.name) + ' (' + esc(cs.storeCode) + ')</span>' +
+                  '<span class="text-muted">' + esc(msg) + '</span>' +
+                  '</div>';
+              }).join('') +
+              '</div></div>'
+            : ''
+          ) +
+
+          (scorePct < cutoff
+            ? '<div class="badge badge-amber mb-3" style="padding:8px 12px;border-radius:10px;font-size:11.5px;width:100%;">⚠️ Score below ' + cutoff + '%: Dates Extended by +' + extDays + ' days due to OJE score.</div>'
+            : '<div class="badge badge-green mb-3" style="padding:8px 12px;border-radius:10px;font-size:11.5px;width:100%;">✅ Meets ' + cutoff + '% pass criteria.</div>'
+          ) +
+          '<div class="pill-strip mb-3">' +
+          data.stations.map(function (st) {
+            return '<button type="button" class="pill-btn ' + (ui.ojeStationId === st.id ? 'active' : '') + '" data-action="oje-station" data-st="' + esc(st.id) + '">' + esc(st.label) + '</button>';
+          }).join('') +
+          '</div>' +
+          '<div class="flex-col gap-2 mb-3">' +
+          pts.map(function (p, i) {
+            var res = ui.ojeResults[i] || '';
+            return '<div class="oje-point ' + res + '">' +
+              '<div class="text-sm font-bold">' + (i + 1) + '. ' + esc(p) + '</div>' +
+              '<div class="flex gap-2">' +
+              '<button type="button" class="btn btn-sm ' + (res === 'pass' ? 'btn-primary' : 'btn-outline') + '" data-action="oje-mark" data-idx="' + i + '" data-val="pass">Pass</button>' +
+              '<button type="button" class="btn btn-sm ' + (res === 'fail' ? 'btn-danger-soft' : 'btn-outline') + '" data-action="oje-mark" data-idx="' + i + '" data-val="fail">Fail</button>' +
+              '</div></div>';
+          }).join('') +
+          '</div>' +
+          '<div class="grid-2 gap-3 mb-3">' +
+          '<div class="card" style="padding:12px;">' +
+          '<label class="label">📸 Selfie Authentication</label>' +
+          (ui.ojeSelfie
+            ? '<div class="flex items-center gap-3"><img src="' + esc(ui.ojeSelfie) + '" class="selfie-preview" /><div><div class="badge badge-green mb-1">Captured</div><div class="text-xs text-muted mb-2">' + esc(ui.ojeSelfieTime) + '</div><button type="button" class="btn btn-danger-soft btn-sm" data-action="remove-selfie">Remove</button></div></div>'
+            : '<input id="oje-selfie-input" type="file" accept="image/*" capture="user" class="input" />'
+          ) +
+          '</div>' +
+          '<div class="card" style="padding:12px;">' +
+          '<div class="flex justify-between items-center mb-1"><label class="label" style="margin:0;">✍️ Digital Signature</label><button type="button" class="btn btn-outline btn-sm" data-action="clear-sig">Clear</button></div>' +
+          '<canvas id="sig-pad" class="sig-pad"></canvas>' +
+          '</div></div>' +
+          '<button type="button" class="btn btn-primary w-full" data-action="save-oje"' + (!eligibleStaff.length ? ' disabled style="opacity:0.55;cursor:not-allowed;"' : '') + '>💾 Save OJE to Tracker &amp; OJE Done (' + scorePct + '%)</button>' +
+          '</div>'
+        );
+      }
+
+      /* Staff Tab with Delete button on each card & empty state Add Staff CTA */
+      function renderStaff() {
+        var list = getVisibleStaff();
+        var q = (ui.staffSearch || '').trim().toLowerCase();
+        if (q) {
+          list = list.filter(function (s) {
+            return s.name.toLowerCase().indexOf(q) !== -1 || s.storeCode.toLowerCase().indexOf(q) !== -1 || s.role.toLowerCase().indexOf(q) !== -1;
+          });
+        }
+        return (
+          renderStoreBar() +
+          '<div class="card mb-3 flex wrap gap-2 items-center justify-between">' +
+          '<input id="staff-search" class="input" style="max-width:300px;" placeholder="🔍 Search staff by name, role, outlet..." value="' + esc(ui.staffSearch) + '" />' +
+          '<span class="text-xs text-muted">Click any staff card to open Full Onboarding Profile (9 mandatory items, ' + esc(data.rules.docDeadlineDays) + '-day deadline).</span>' +
+          '</div>' +
+          (list.length
+            ? '<div class="grid-2">' +
+              list.map(function (s) {
+                var dl = docDeadlineInfo(s);
+                var comp = calcProfileCompletion(s);
+                var extended = hasExtendedDates(s);
+                return (
+                  '<div class="card staff-card" data-action="open-staff-profile" data-id="' + esc(s.id) + '">' +
+                  '<div class="flex gap-3 items-center">' +
+                  '<div class="avatar-box">' + renderAvatar(s) + '</div>' +
+                  '<div style="flex:1;min-width:0;">' +
+                  '<div class="flex justify-between items-center gap-2 wrap">' +
+                  '<div class="font-extrabold text-base">' + (s.completedAll7 ? '<span style="color:#dc2626;margin-right:4px;">R</span>' : '') + esc(s.name) + '</div>' +
+                  '<div class="flex items-center gap-1">' +
+                  '<span class="badge ' + (extended ? 'badge-amber' : 'badge-green') + '">' + (extended ? 'Dates Extended' : 'Active') + '</span>' +
+                  '<button type="button" class="btn btn-danger-soft btn-sm" style="padding:3px 8px;min-height:26px;" data-action="delete-staff-card" data-id="' + esc(s.id) + '" title="Delete Staff">🗑️ Delete</button>' +
+                  '</div>' +
+                  '</div>' +
+                  '<div class="text-xs text-muted">' + esc(s.role) + ' • ' + (s.gender === 'female' ? 'Female' : 'Male') + ' • ' + esc(s.storeCode) + ' • DOJ ' + esc(formatShortDate(s.doj)) + ' (' + calcTenure(s.doj) + ')</div>' +
+                  '<div class="mt-2">' +
+                  '<div class="flex justify-between items-center mb-1">' +
+                  '<span class="text-xs font-extrabold">' + comp.pct + '% Complete (' + comp.done + '/' + comp.total + ')</span>' +
+                  '<span class="badge ' + dl.cls + '">' + esc(dl.label) + '</span>' +
+                  '</div>' +
+                  '<div class="progress-track"><div class="progress-fill" style="width:' + comp.pct + '%;"></div></div>' +
+                  '</div>' +
+                  '</div></div></div>'
+                );
+              }).join('') +
+              '</div>'
+            : '<div class="card empty-state">' +
+              '<div style="font-size:36px;">👥</div>' +
+              '<div class="font-extrabold text-base">' + (q ? 'No matching staff found' : 'No staff members added yet') + '</div>' +
+              '<div class="text-sm text-muted">' + (q ? 'Try a different search term or add a new staff member.' : 'Get started by adding your first team member.') + '</div>' +
+              '<button type="button" class="btn btn-primary mt-1" data-action="open-add-staff">➕ Add Staff</button>' +
+              '</div>'
+          )
+        );
+      }
+
+      /* Full Staff Profile Modal — 9 Mandatory Onboarding Items + Document/Photo View + Delete for Admin & Trainer */
+      function openStaffProfileModal(staffId) {
+        var s = data.staff.find(function (x) { return x.id === staffId; });
+        if (!s) return;
+        ensureStaffOnboarding(s);
+        var comp = calcProfileCompletion(s);
+        var dl = docDeadlineInfo(s);
+        var canVerify = ui.session && (ui.session.role === 'admin' || ui.session.role === 'trainer');
+        var canEditBasic = ui.session && (ui.session.role === 'admin' || ui.session.role === 'store' || ui.session.role === 'trainer');
+        var canDelete = ui.session && (ui.session.role === 'admin' || ui.session.role === 'trainer');
+
+        function docStatusCls(st) {
+          if (st === 'Done') return 'done';
+          if (st === 'Rejected') return 'rejected';
+          if (st === 'Under Review') return 'review';
+          return '';
+        }
+        function docBadgeCls(st) {
+          if (st === 'Done') return 'badge-green';
+          if (st === 'Rejected') return 'badge-red';
+          if (st === 'Under Review') return 'badge-amber';
+          return 'badge-blue';
+        }
+
+        var html =
+          '<div class="flex justify-between items-center mb-3">' +
+          '<div class="font-extrabold text-base">📋 Full Staff Profile</div>' +
+          '<button type="button" class="btn btn-outline btn-sm" id="prof-close">✕</button>' +
+          '</div>' +
+          '<div class="flex gap-3 items-center mb-3" style="padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--green-soft);">' +
+          '<div class="avatar-box lg" id="prof-avatar-preview" title="' + (s.photo ? 'Click to view photo' : '') + '">' + renderAvatar(s) + '</div>' +
+          '<div style="flex:1;min-width:0;">' +
+          '<div class="font-extrabold text-base">' + (s.completedAll7 ? '<span style="color:#dc2626;margin-right:4px;">R</span>' : '') + esc(s.name) + '</div>' +
+          '<div class="text-xs text-muted">' + esc(s.role) + ' • ' + (s.gender === 'female' ? 'Female' : 'Male') + ' • Outlet: ' + esc(s.storeCode) + ' • DOJ: ' + esc(formatShortDate(s.doj)) + '</div>' +
+          '<div class="flex gap-2 wrap mt-2 items-center">' +
+          '<span class="badge ' + dl.cls + '">' + esc(dl.label) + '</span>' +
+          '<span class="badge ' + (comp.pct === 100 ? 'badge-green' : 'badge-amber') + '">' + comp.pct + '% Complete (' + comp.done + '/' + comp.total + ')</span>' +
+          '</div>' +
+          '<div class="progress-track mt-2"><div class="progress-fill" style="width:' + comp.pct + '%;"></div></div>' +
+          '</div></div>' +
+
+          '<div class="text-xs text-muted mb-2">All 9 onboarding items below are mandatory within <b>' + esc(data.rules.docDeadlineDays) + ' days</b> of joining.</div>' +
+
+          '<div class="flex-col gap-2 mb-3">' +
+
+          /* 1. Passport Size Photo */
+          '<div class="onboard-row ' + (s.photo ? 'done' : '') + '">' +
+          '<div class="flex justify-between items-center wrap gap-2">' +
+          '<div class="font-bold text-sm">1. Passport Size Photo</div>' +
+          '<span class="badge ' + (s.photo ? 'badge-green' : 'badge-amber') + '">' + (s.photo ? 'Uploaded' : 'Pending') + '</span>' +
+          '</div>' +
+          '<div class="flex gap-2 items-center wrap">' +
+          (s.photo ? '<img src="' + esc(s.photo) + '" class="doc-thumb" id="prof-photo-thumb" alt="Passport Photo" title="Click to view full photo" />' : '') +
+          (s.photo ? '<button type="button" class="btn btn-soft btn-sm" id="prof-photo-view">👁️ View</button>' : '') +
+          (canEditBasic
+            ? '<label class="btn btn-outline btn-sm" style="cursor:pointer;">📤 Upload Photo<input type="file" accept="image/*" id="prof-photo-inp" class="hidden" /></label>' +
+              (s.photo ? '<button type="button" class="btn btn-danger-soft btn-sm" id="prof-photo-del">Remove</button>' : '')
+            : '') +
+          '</div>' +
+          '</div>' +
+
+          /* 2. Orientation */
+          '<div class="onboard-row ' + (s.orientation.status === 'Done' ? 'done' : '') + '">' +
+          '<div class="flex justify-between items-center wrap gap-2">' +
+          '<div class="font-bold text-sm">2. Orientation</div>' +
+          '<span class="badge ' + (s.orientation.status === 'Done' ? 'badge-green' : 'badge-amber') + '">' + esc(s.orientation.status) + '</span>' +
+          '</div>' +
+          '<div class="grid-2 gap-2">' +
+          '<select id="prof-orient-st" class="select"><option value="Pending"' + (s.orientation.status === 'Pending' ? ' selected' : '') + '>Pending</option><option value="Done"' + (s.orientation.status === 'Done' ? ' selected' : '') + '>Done</option></select>' +
+          '<input id="prof-orient-dt" type="date" class="input" value="' + esc(s.orientation.date || '') + '" />' +
+          '</div></div>' +
+
+          /* 3-6. Verifiable Documents (Aadhaar, Resume, Medical, Vaccine) */
+          VERIFIABLE_DOCS.map(function (d, idx) {
+            var doc = s.docs[d.id];
+            return (
+              '<div class="onboard-row ' + docStatusCls(doc.status) + '">' +
+              '<div class="flex justify-between items-center wrap gap-2">' +
+              '<div><div class="font-bold text-sm">' + (idx + 3) + '. ' + esc(d.label) + '</div>' +
+              '<div class="text-xs text-muted">' +
+              (doc.fileName ? 'File: ' + esc(doc.fileName) : 'No file uploaded yet') +
+              (doc.verifiedBy ? ' • Verified by ' + esc(doc.verifiedBy) : '') +
+              '</div></div>' +
+              '<span class="badge ' + docBadgeCls(doc.status) + '">' + esc(doc.status) + '</span>' +
+              '</div>' +
+              '<div class="flex gap-2 wrap items-center">' +
+              (doc.file && doc.file.indexOf('data:image/') === 0 ? '<img src="' + esc(doc.file) + '" class="doc-thumb" data-prof-doc-view="' + d.id + '" alt="' + esc(d.label) + '" title="Click to view full document" />' : '') +
+              (doc.file ? '<button type="button" class="btn btn-soft btn-sm" data-prof-doc-view="' + d.id + '">👁️ View</button>' : '') +
+              (canEditBasic ? '<label class="btn btn-outline btn-sm" style="cursor:pointer;">📤 Upload File<input type="file" accept="image/*,.pdf" data-prof-doc-upload="' + d.id + '" class="hidden" /></label>' : '') +
+              (canVerify
+                ? '<button type="button" class="btn btn-primary btn-sm" data-prof-doc-verify="' + d.id + '" data-val="Done">✅ Verify</button>' +
+                  '<button type="button" class="btn btn-danger-soft btn-sm" data-prof-doc-verify="' + d.id + '" data-val="Rejected">✕ Reject</button>' +
+                  '<button type="button" class="btn btn-outline btn-sm" data-prof-doc-verify="' + d.id + '" data-val="Pending">Pending</button>'
+                : '') +
+              '</div></div>'
+            );
+          }).join('') +
+
+          /* 7-9. 3 Test Papers */
+          ['test1', 'test2', 'test3'].map(function (tk, idx) {
+            var t = s.tests[tk];
+            return (
+              '<div class="onboard-row ' + (t.status === 'Done' ? 'done' : '') + '">' +
+              '<div class="flex justify-between items-center wrap gap-2">' +
+              '<div class="font-bold text-sm">' + (idx + 7) + '. Test Paper ' + (idx + 1) + '</div>' +
+              '<span class="badge ' + (t.status === 'Done' ? 'badge-green' : 'badge-amber') + '">' + esc(t.status) + (t.score !== '' ? ' • ' + esc(t.score) + '%' : '') + '</span>' +
+              '</div>' +
+              '<div class="grid-3 gap-2">' +
+              '<select data-test-st="' + tk + '" class="select"><option value="Pending"' + (t.status === 'Pending' ? ' selected' : '') + '>Pending</option><option value="Done"' + (t.status === 'Done' ? ' selected' : '') + '>Done</option></select>' +
+              '<input data-test-score="' + tk + '" type="number" min="0" max="100" class="input" placeholder="Score %" value="' + esc(t.score || '') + '" />' +
+              '<label class="btn btn-outline btn-sm" style="cursor:pointer;min-height:36px;">📤 ' + (t.fileName ? 'Replace' : 'Upload') + '<input type="file" accept="image/*,.pdf" data-test-upload="' + tk + '" class="hidden" /></label>' +
+              '</div>' +
+              (t.fileName || t.file
+                ? '<div class="flex gap-2 items-center wrap mt-1">' +
+                  (t.file && t.file.indexOf('data:image/') === 0 ? '<img src="' + esc(t.file) + '" class="doc-thumb" data-test-view="' + tk + '" alt="Test Paper ' + (idx + 1) + '" title="Click to view full sheet" />' : '') +
+                  (t.file ? '<button type="button" class="btn btn-soft btn-sm" data-test-view="' + tk + '">👁️ View</button>' : '') +
+                  (t.fileName ? '<span class="text-xs text-muted">Attached: ' + esc(t.fileName) + '</span>' : '') +
+                  '</div>'
+                : '') +
+              '</div>'
+            );
+          }).join('') +
+
+          '</div>' +
+
+          '<div class="flex gap-2 wrap">' +
+          '<button type="button" class="btn btn-primary" style="flex:1;" id="prof-save">💾 Save Profile Changes</button>' +
+          (canDelete ? '<button type="button" class="btn btn-danger-soft" id="prof-delete">🗑️ Delete Staff</button>' : '') +
+          '</div>';
+
+        openModal(html);
+
+        document.getElementById('prof-close').onclick = closeModal;
+
+        function viewPassport() {
+          if (!s.photo) return;
+          openDocumentPreviewModal({
+            label: s.name + ' — Passport Size Photo',
+            fileName: s.name.replace(/\s+/g, '_').toLowerCase() + '_photo.jpg',
+            status: 'Uploaded',
+            file: s.photo
+          });
+        }
+        var avatarPreview = document.getElementById('prof-avatar-preview');
+        if (avatarPreview && s.photo) avatarPreview.onclick = viewPassport;
+        var photoThumb = document.getElementById('prof-photo-thumb');
+        if (photoThumb) photoThumb.onclick = viewPassport;
+        var photoViewBtn = document.getElementById('prof-photo-view');
+        if (photoViewBtn) photoViewBtn.onclick = viewPassport;
+
+        var photoInp = document.getElementById('prof-photo-inp');
+        if (photoInp) {
+          photoInp.onchange = function () {
+            var f = photoInp.files && photoInp.files[0];
+            if (!f) return;
+            compressImage(f, 520, function (b64) {
+              s.photo = b64;
+              save(true);
+              showToast('Passport photo uploaded');
+              openStaffProfileModal(staffId);
+              render();
+            });
+          };
+        }
+        var photoDel = document.getElementById('prof-photo-del');
+        if (photoDel) {
+          photoDel.onclick = function () {
+            s.photo = '';
+            save(true);
+            openStaffProfileModal(staffId);
+            render();
+          };
+        }
+
+        document.querySelectorAll('[data-prof-doc-view]').forEach(function (el) {
+          el.onclick = function () {
+            var dId = el.getAttribute('data-prof-doc-view');
+            var def = VERIFIABLE_DOCS.find(function (x) { return x.id === dId; });
+            var doc = s.docs[dId];
+            if (!doc || !doc.file) return;
+            openDocumentPreviewModal({
+              label: (def ? def.label : dId) + ' — ' + s.name,
+              fileName: doc.fileName || dId,
+              status: doc.status,
+              file: doc.file
+            });
+          };
+        });
+
+        document.querySelectorAll('[data-prof-doc-upload]').forEach(function (inp) {
+          inp.onchange = function () {
+            var dId = inp.getAttribute('data-prof-doc-upload');
+            var f = inp.files && inp.files[0];
+            if (!f) return;
+            compressImage(f, 900, function (b64) {
+              s.docs[dId].file = b64;
+              s.docs[dId].fileName = f.name;
+              s.docs[dId].uploadedAt = todayISO();
+              if (!canVerify) s.docs[dId].status = 'Under Review';
+              else if (s.docs[dId].status === 'Pending') s.docs[dId].status = 'Under Review';
+              save(true);
+              showToast('Document uploaded (Under Review)');
+              openStaffProfileModal(staffId);
+              render();
+            });
+          };
+        });
+
+        document.querySelectorAll('[data-prof-doc-verify]').forEach(function (btn) {
+          btn.onclick = function () {
+            var dId = btn.getAttribute('data-prof-doc-verify');
+            var val = btn.getAttribute('data-val');
+            s.docs[dId].status = val;
+            if (val === 'Done') {
+              s.docs[dId].verifiedBy = ui.session.userLabel;
+              s.docs[dId].verifiedAt = todayISO();
+            }
+            save(true);
+            showToast('Document marked ' + val);
+            openStaffProfileModal(staffId);
+            render();
+          };
+        });
+
+        document.querySelectorAll('[data-test-view]').forEach(function (el) {
+          el.onclick = function () {
+            var tk = el.getAttribute('data-test-view');
+            var t = s.tests[tk];
+            if (!t || !t.file) return;
+            var num = tk.replace('test', '');
+            openDocumentPreviewModal({
+              label: 'Test Paper ' + num + ' — ' + s.name,
+              fileName: t.fileName || ('test_paper_' + num),
+              status: t.status,
+              file: t.file
+            });
+          };
+        });
+
+        document.querySelectorAll('[data-test-upload]').forEach(function (inp) {
+          inp.onchange = function () {
+            var tk = inp.getAttribute('data-test-upload');
+            var f = inp.files && inp.files[0];
+            if (!f) return;
+            compressImage(f, 900, function (b64) {
+              s.tests[tk].file = b64;
+              s.tests[tk].fileName = f.name;
+              s.tests[tk].status = 'Done';
+              save(true);
+              showToast('Test sheet attached');
+              openStaffProfileModal(staffId);
+              render();
+            });
+          };
+        });
+
+        document.getElementById('prof-save').onclick = function () {
+          s.orientation.status = document.getElementById('prof-orient-st').value;
+          s.orientation.date = document.getElementById('prof-orient-dt').value;
+          ['test1', 'test2', 'test3'].forEach(function (tk) {
+            var stSel = document.querySelector('[data-test-st="' + tk + '"]');
+            var scInp = document.querySelector('[data-test-score="' + tk + '"]');
+            if (stSel) s.tests[tk].status = stSel.value;
+            if (scInp) s.tests[tk].score = scInp.value.trim();
+          });
+          save();
+          openStaffProfileModal(staffId);
+          render();
+        };
+
+        var delBtn = document.getElementById('prof-delete');
+        if (delBtn) {
+          delBtn.onclick = function () {
+            confirmDeleteStaff(s.id, function () {
+              closeModal();
+            });
+          };
+        }
+      }
+
+      /* Strictly Scoped Trainer Hub */
+      function renderTrainerHub() {
+        if (!ui.session || ui.session.role !== 'trainer') {
+          return '<div class="card text-muted">Trainer Hub is restricted to Trainers.</div>';
+        }
+        var reviewItems = [];
+        data.staff.forEach(function (s) {
+          ensureStaffOnboarding(s);
+          VERIFIABLE_DOCS.forEach(function (d) {
+            var doc = s.docs[d.id];
+            if (doc.status === 'Under Review' || doc.status === 'Pending') {
+              reviewItems.push({ staff: s, docDef: d, doc: doc });
+            }
+          });
+        });
+
+        return (
+          '<div class="pill-strip mb-3">' +
+          '<button type="button" class="pill-btn ' + (ui.trainerSection === 'verify' ? 'active' : '') + '" data-action="trainer-sec" data-sec="verify">✅ Verify Documents (' + reviewItems.filter(function (x) { return x.doc.status === 'Under Review'; }).length + ')</button>' +
+          '<button type="button" class="pill-btn ' + (ui.trainerSection === 'addstore' ? 'active' : '') + '" data-action="trainer-sec" data-sec="addstore">🏪 Add Store</button>' +
+          '<button type="button" class="pill-btn ' + (ui.trainerSection === 'addtrainer' ? 'active' : '') + '" data-action="trainer-sec" data-sec="addtrainer">🧑‍🏫 Add Trainer</button>' +
+          '</div>' +
+          (ui.trainerSection === 'verify'
+            ? '<div class="card">' +
+              '<div class="font-extrabold text-base mb-2">✅ Store Document Verification Queue</div>' +
+              '<div class="flex-col gap-2">' +
+              (reviewItems.slice(0, 40).map(function (item) {
+                return '<div class="flex justify-between items-center wrap gap-2" style="padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);">' +
+                  '<div><div class="font-bold text-sm">' + esc(item.staff.name) + ' (' + esc(item.staff.storeCode) + ') — ' + esc(item.docDef.label) + '</div>' +
+                  '<div class="text-xs text-muted">Status: ' + esc(item.doc.status) + (item.doc.fileName ? ' • ' + esc(item.doc.fileName) : '') + '</div></div>' +
+                  '<div class="flex gap-1 wrap">' +
+                  (item.doc.file ? '<button type="button" class="btn btn-soft btn-sm" data-action="hub-doc-view" data-id="' + esc(item.staff.id) + '" data-doc="' + item.docDef.id + '">👁️ View</button>' : '') +
+                  '<button type="button" class="btn btn-primary btn-sm" data-action="quick-verify" data-id="' + esc(item.staff.id) + '" data-doc="' + item.docDef.id + '" data-val="Done">Approve</button>' +
+                  '<button type="button" class="btn btn-danger-soft btn-sm" data-action="quick-verify" data-id="' + esc(item.staff.id) + '" data-doc="' + item.docDef.id + '" data-val="Rejected">Reject</button>' +
+                  '<button type="button" class="btn btn-outline btn-sm" data-action="quick-verify" data-id="' + esc(item.staff.id) + '" data-doc="' + item.docDef.id + '" data-val="Pending">Pending</button>' +
+                  '</div></div>';
+              }).join('') || '<div class="text-muted text-sm">All uploaded documents are verified!</div>') +
+              '</div></div>'
+            : ui.trainerSection === 'addstore'
+              ? '<div class="card">' +
+                '<div class="font-extrabold text-base mb-2">🏪 Add New Store</div>' +
+                '<form id="tr-add-store-form" class="flex-col gap-3">' +
+                '<div class="grid-3">' +
+                '<div><label class="label">Store Name</label><input id="tas-name" class="input" placeholder="e.g. Whitefield" required /></div>' +
+                '<div><label class="label">Store Code</label><input id="tas-code" class="input" placeholder="e.g. WFD" required /></div>' +
+                '<div><label class="label">Password</label><input id="tas-pass" class="input" placeholder="e.g. wfd123" required /></div>' +
+                '</div>' +
+                '<button type="submit" class="btn btn-primary">➕ Add Store</button>' +
+                '</form></div>'
+              : '<div class="card">' +
+                '<div class="font-extrabold text-base mb-2">🧑‍🏫 Add New Trainer</div>' +
+                '<form id="tr-add-trainer-form" class="flex-col gap-3">' +
+                '<div class="grid-3">' +
+                '<div><label class="label">Display Name</label><input id="tat-name" class="input" placeholder="e.g. Karan" required /></div>' +
+                '<div><label class="label">Login ID</label><input id="tat-id" class="input" placeholder="e.g. karan" required /></div>' +
+                '<div><label class="label">Password</label><input id="tat-pass" class="input" placeholder="e.g. karan2026" required /></div>' +
+                '</div>' +
+                '<div><label class="label">Assign Stores</label><div class="grid-3" style="max-height:180px;overflow-y:auto;padding:8px;border:1px solid var(--border);border-radius:10px;">' +
+                data.stores.map(function (s) {
+                  return '<label class="flex items-center gap-2 text-xs"><input type="checkbox" name="tat-stores" value="' + esc(s.code) + '" /><b>' + esc(s.code) + '</b> — ' + esc(s.name) + '</label>';
+                }).join('') +
+                '</div></div>' +
+                '<button type="submit" class="btn btn-primary">➕ Add Trainer</button>' +
+                '</form></div>'
+          )
+        );
+      }
+
+      /* Admin App Settings */
+      function renderAdmin() {
+        if (!ui.session || ui.session.role !== 'admin') {
+          return '<div class="card text-muted">App Settings &amp; Admin Center are restricted to Admin.</div>';
+        }
+        var mods = data.config.modules || {};
+        var assignments = data.trainerAssignments || {};
+        var stObj = data.stations.find(function (x) { return x.id === ui.editStationId; }) || data.stations[0];
+
+        return (
+          '<div class="pill-strip mb-3">' +
+          '<button type="button" class="pill-btn ' + (ui.adminSection === 'branding' ? 'active' : '') + '" data-action="admin-sec" data-sec="branding">🎨 Branding &amp; Display</button>' +
+          '<button type="button" class="pill-btn ' + (ui.adminSection === 'rules' ? 'active' : '') + '" data-action="admin-sec" data-sec="rules">📏 Training &amp; OJE Rules</button>' +
+          '<button type="button" class="pill-btn ' + (ui.adminSection === 'accounts' ? 'active' : '') + '" data-action="admin-sec" data-sec="accounts">🔐 Accounts &amp; Credentials</button>' +
+          '<button type="button" class="pill-btn ' + (ui.adminSection === 'stations' ? 'active' : '') + '" data-action="admin-sec" data-sec="stations">📝 Stations &amp; Checklists</button>' +
+          '<button type="button" class="pill-btn ' + (ui.adminSection === 'data' ? 'active' : '') + '" data-action="admin-sec" data-sec="data">💾 Data &amp; Sync</button>' +
+          '</div>' +
+
+          (ui.adminSection === 'branding'
+            ? '<div class="card flex-col gap-3">' +
+              '<div class="font-extrabold text-base">🎨 Branding &amp; Display Settings</div>' +
+              '<div class="grid-3">' +
+              '<div><label class="label">App Title</label><input id="cfg-title" class="input" value="' + esc(data.config.appTitle) + '" /></div>' +
+              '<div><label class="label">Tagline</label><input id="cfg-tagline" class="input" value="' + esc(data.config.tagline) + '" /></div>' +
+              '<div><label class="label">Subtitle</label><input id="cfg-subtitle" class="input" value="' + esc(data.config.subtitle) + '" /></div>' +
+              '</div>' +
+              '<div class="grid-2">' +
+              '<div><label class="label">Default Theme</label><select id="cfg-theme" class="select"><option value="light"' + (data.config.defaultTheme === 'light' ? ' selected' : '') + '>Light</option><option value="dark"' + (data.config.defaultTheme === 'dark' ? ' selected' : '') + '>Dark</option></select></div>' +
+              '<div><label class="label">Default View Mode</label><select id="cfg-view" class="select"><option value="desktop"' + (data.config.defaultViewMode === 'desktop' ? ' selected' : '') + '>Desktop Full Width</option><option value="mobile"' + (data.config.defaultViewMode === 'mobile' ? ' selected' : '') + '>Mobile Phone Frame</option></select></div>' +
+              '</div>' +
+              '<div class="flex-col gap-2">' +
+              '<div class="label">Visible Modules</div>' +
+              '<label class="switch-row"><span class="font-bold text-sm">📈 Completion Data Report</span><input id="mod-completion" type="checkbox"' + (mods.completion !== false ? ' checked' : '') + ' /></label>' +
+              '<label class="switch-row"><span class="font-bold text-sm">🧾 OJE Done Log</span><input id="mod-ojelog" type="checkbox"' + (mods.ojelog !== false ? ' checked' : '') + ' /></label>' +
+              '<label class="switch-row"><span class="font-bold text-sm">🤖 AI Coach Assistant</span><input id="mod-ai" type="checkbox"' + (mods.ai !== false ? ' checked' : '') + ' /></label>' +
+              '</div>' +
+              '<button type="button" class="btn btn-primary" data-action="save-branding">💾 Save Branding &amp; Display</button>' +
+              '</div>'
+
+            : ui.adminSection === 'rules'
+              ? '<div class="card flex-col gap-3">' +
+                '<div class="font-extrabold text-base">📏 Training &amp; OJE Rules</div>' +
+                '<div class="grid-2">' +
+                '<div><label class="label">OJE Pass Cutoff %</label><input id="rule-cutoff" type="number" min="1" max="100" class="input" value="' + esc(data.rules.ojePassCutoff) + '" /></div>' +
+                '<div><label class="label">Mandatory Document Deadline (Days from DOJ)</label><input id="rule-docdays" type="number" min="1" max="180" class="input" value="' + esc(data.rules.docDeadlineDays) + '" /></div>' +
+                '<div><label class="label">Announced OJE Fail Extension (Days)</label><input id="rule-annext" type="number" min="1" max="60" class="input" value="' + esc(data.rules.annFailExtDays) + '" /></div>' +
+                '<div><label class="label">Unannounced OJE Fail Extension (Days)</label><input id="rule-unext" type="number" min="1" max="60" class="input" value="' + esc(data.rules.unFailExtDays) + '" /></div>' +
+                '</div>' +
+                '<button type="button" class="btn btn-primary" data-action="save-rules">💾 Save Rules</button>' +
+                '</div>'
+
+              : ui.adminSection === 'accounts'
+                ? '<div class="flex-col gap-3">' +
+                  '<div class="card">' +
+                  '<div class="font-extrabold text-base mb-2">🔐 Admin Credentials</div>' +
+                  '<div class="grid-2 gap-3 mb-3">' +
+                  '<div><label class="label">Admin Login ID</label><input id="adm-id" class="input" value="' + esc(data.admin.id) + '" /></div>' +
+                  '<div><label class="label">Admin Password</label><input id="adm-pass" class="input" value="' + esc(data.admin.password) + '" /></div>' +
+                  '</div>' +
+                  '<button type="button" class="btn btn-primary btn-sm" data-action="save-admin-creds">💾 Update Admin Login</button>' +
+                  '</div>' +
+
+                  '<div class="card">' +
+                  '<div class="flex justify-between items-center mb-2"><div class="font-extrabold text-base">🧑‍🏫 Trainers &amp; Assigned Stores</div><button type="button" class="btn btn-primary btn-sm" data-action="open-add-trainer">➕ Add Trainer</button></div>' +
+                  '<div class="grid-2">' +
+                  data.trainers.map(function (tr) {
+                    var assigned = assignments[tr.id] || [];
+                    return '<div style="border:1px solid var(--border);border-radius:12px;padding:12px;">' +
+                      '<div class="flex justify-between items-center mb-1"><div><div class="font-bold text-sm">' + esc(tr.display) + '</div><div class="text-xs text-muted">ID: ' + esc(tr.id) + ' • Pass: ' + esc(tr.password) + '</div></div>' +
+                      '<button type="button" class="btn btn-danger-soft btn-sm" data-action="del-trainer" data-id="' + esc(tr.id) + '">Delete</button></div>' +
+                      '<div class="flex-col gap-1 mt-2" style="max-height:170px;overflow-y:auto;">' +
+                      data.stores.map(function (s) {
+                        var checked = assigned.indexOf(s.code) !== -1;
+                        return '<label class="flex items-center gap-2 text-xs" style="cursor:pointer;"><input type="checkbox" data-assign-trainer="' + esc(tr.id) + '" data-assign-store="' + esc(s.code) + '"' + (checked ? ' checked' : '') + ' /><span><b>' + esc(s.code) + '</b> — ' + esc(s.name) + '</span></label>';
+                      }).join('') +
+                      '</div></div>';
+                  }).join('') +
+                  '</div></div>' +
+
+                  '<div class="card">' +
+                  '<div class="flex justify-between items-center mb-2"><div class="font-extrabold text-base">🏪 Stores Management</div><button type="button" class="btn btn-primary btn-sm" data-action="open-add-store">➕ Add Store</button></div>' +
+                  '<div class="grid-3">' +
+                  data.stores.map(function (s) {
+                    return '<div style="border:1px solid var(--border);border-radius:10px;padding:10px;">' +
+                      '<div class="font-bold text-sm">' + esc(s.name) + ' (' + esc(s.code) + ')</div>' +
+                      '<div class="text-xs text-muted mb-2">Password: ' + esc(s.password) + '</div>' +
+                      '<div class="flex gap-1">' +
+                      '<button type="button" class="btn btn-outline btn-sm" data-action="edit-store" data-code="' + esc(s.code) + '">Edit</button>' +
+                      '<button type="button" class="btn btn-danger-soft btn-sm" data-action="del-store" data-code="' + esc(s.code) + '">Delete</button>' +
+                      '</div></div>';
+                  }).join('') +
+                  '</div></div>' +
+                  '</div>'
+
+                : ui.adminSection === 'stations'
+                  ? '<div class="card flex-col gap-3">' +
+                    '<div class="font-extrabold text-base">📝 Stations &amp; OJE Checklists</div>' +
+                    '<div class="pill-strip">' +
+                    data.stations.map(function (st) {
+                      return '<button type="button" class="pill-btn ' + (ui.editStationId === st.id ? 'active' : '') + '" data-action="pick-edit-station" data-st="' + esc(st.id) + '">' + esc(st.label) + ' (' + st.checklist.length + ')</button>';
+                    }).join('') +
+                    '</div>' +
+                    '<div class="flex-col gap-2">' +
+                    stObj.checklist.map(function (pt, idx) {
+                      return '<div class="flex gap-2 items-center">' +
+                        '<input class="input" data-st-pt="' + idx + '" value="' + esc(pt) + '" />' +
+                        '<button type="button" class="btn btn-danger-soft btn-sm" data-action="del-st-pt" data-idx="' + idx + '">✕</button>' +
+                        '</div>';
+                    }).join('') +
+                    '</div>' +
+                    '<div class="flex gap-2">' +
+                    '<input id="new-st-pt" class="input" placeholder="Add new observation point..." />' +
+                    '<button type="button" class="btn btn-soft" data-action="add-st-pt">➕ Add</button>' +
+                    '</div>' +
+                    '<button type="button" class="btn btn-primary" data-action="save-st-pts">💾 Save Checklist Changes</button>' +
+                    '</div>'
+
+                  : '<div class="card flex-col gap-3">' +
+                    '<div class="font-extrabold text-base">💾 Data &amp; Cloud Sync</div>' +
+                    '<div><label class="label">Firebase Realtime DB Config URL (Placeholder)</label><input id="cfg-fb" class="input" placeholder="https://your-project-default-rtdb.firebaseio.com" value="' + esc(data.config.firebaseUrl || '') + '" /></div>' +
+                    '<button type="button" class="btn btn-outline btn-sm" data-action="save-fb">Save Sync URL</button>' +
+                    '<div class="grid-2">' +
+                    '<button type="button" class="btn btn-soft w-full" data-action="export-json">📥 Export JSON Backup</button>' +
+                    '<button type="button" class="btn btn-soft w-full" data-action="export-csv">📥 Export Staff CSV</button>' +
+                    '</div>' +
+                    '<label class="btn btn-outline w-full" style="cursor:pointer;">📤 Import JSON Backup<input id="import-json-input" type="file" accept=".json" class="hidden" /></label>' +
+                    '<button type="button" class="btn btn-danger-soft w-full" data-action="reset-demo">🔄 Clear All Staff &amp; Reset Data</button>' +
+                    '</div>'
+          )
+        );
+      }
+
+      function renderAI() {
+        return (
+          '<div class="card flex-col gap-3">' +
+          '<div class="font-extrabold text-base">🤖 AI Training Coach</div>' +
+          '<div id="ai-feed" class="flex-col gap-2" style="max-height:360px;overflow-y:auto;">' +
+          ui.aiMessages.map(function (m) {
+            return '<div class="chat-bubble ' + (m.role === 'user' ? 'chat-user' : 'chat-ai') + '">' + (m.role === 'user' ? esc(m.text) : m.text) + '</div>';
+          }).join('') +
+          '</div>' +
+          '<form id="ai-form" class="flex gap-2">' +
+          '<input id="ai-input" class="input" placeholder="Ask about completion %, extended dates, docs, OJE…" required />' +
+          '<button type="submit" class="btn btn-primary">Ask</button>' +
+          '</form></div>'
+        );
+      }
+
+      function render() {
+        applyThemeAndView();
+        var app = document.getElementById('app');
+        if (!ui.session) {
+          app.innerHTML = renderLogin();
+          bindEvents();
+          return;
+        }
+        var bodyHtml = '';
+        if (ui.activeTab === 'tracker') bodyHtml = renderTracker();
+        else if (ui.activeTab === 'completion') bodyHtml = renderCompletion();
+        else if (ui.activeTab === 'oje') bodyHtml = renderOJE();
+        else if (ui.activeTab === 'ojelog') bodyHtml = renderOJELog();
+        else if (ui.activeTab === 'staff') bodyHtml = renderStaff();
+        else if (ui.activeTab === 'ai') bodyHtml = renderAI();
+        else if (ui.activeTab === 'trainerhub') bodyHtml = renderTrainerHub();
+        else if (ui.activeTab === 'admin') bodyHtml = renderAdmin();
+        else bodyHtml = renderDashboard();
+
+        app.innerHTML = renderHeader() + '<main class="app-main">' + bodyHtml + '</main>' + renderMobileNav();
+        bindEvents();
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('[data-action="toggle-theme"]').forEach(function (el) {
+          el.onclick = function () { ui.theme = ui.theme === 'dark' ? 'light' : 'dark'; safeSet(THEME_KEY, ui.theme); render(); };
+        });
+        document.querySelectorAll('[data-action="toggle-view"]').forEach(function (el) {
+          el.onclick = function () { ui.viewMode = ui.viewMode === 'mobile' ? 'desktop' : 'mobile'; safeSet(VIEW_KEY, ui.viewMode); render(); };
+        });
+        document.querySelectorAll('[data-action="toggle-pass"]').forEach(function (el) {
+          el.onclick = function () {
+            var inp = document.getElementById('login-pass');
+            if (!inp) return;
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+            el.textContent = inp.type === 'password' ? 'Show' : 'Hide';
+          };
+        });
+
+        /* Unified Login ID / Password routing (no role tabs) */
+        var loginForm = document.getElementById('unified-login-form');
+        if (loginForm) {
+          loginForm.onsubmit = function (e) {
+            e.preventDefault();
+            var loginId = document.getElementById('login-user').value.trim();
+            var lowerId = loginId.toLowerCase();
+            var pass = document.getElementById('login-pass').value.trim();
+
+            if (lowerId === data.admin.id.toLowerCase() && pass === data.admin.password) {
+              ui.session = { role: 'admin', userId: data.admin.id, userLabel: data.admin.label || 'Admin', storeCode: 'ALL' };
+              ui.selectedStore = 'ALL'; ui.activeTab = 'dashboard';
+              showToast('Signed in as Admin'); render(); return;
+            }
+            var trainer = data.trainers.find(function (t) { return t.id.toLowerCase() === lowerId && t.password === pass; });
+            if (trainer) {
+              ui.session = { role: 'trainer', userId: trainer.id, userLabel: trainer.display, storeCode: 'ALL' };
+              ui.selectedStore = 'ALL'; ui.activeTab = 'dashboard';
+              showToast('Welcome, ' + trainer.display); render(); return;
+            }
+            var store = data.stores.find(function (s) {
+              return (s.code.toLowerCase() === lowerId || s.name.toLowerCase() === lowerId) && s.password === pass;
+            });
+            if (store) {
+              ui.session = { role: 'store', userId: store.code, userLabel: store.name + ' (' + store.code + ')', storeCode: store.code };
+              ui.selectedStore = store.code; ui.activeTab = 'dashboard';
+              showToast('Welcome, ' + store.name); render(); return;
+            }
+            showToast('Invalid Login ID or Password');
+          };
+        }
+
+        document.querySelectorAll('[data-action="logout"]').forEach(function (el) {
+          el.onclick = function () { ui.session = null; render(); };
+        });
+        document.querySelectorAll('[data-action="toggle-sync"]').forEach(function (el) {
+          el.onclick = function () { ui.autoSync = !ui.autoSync; safeSet(SYNC_AUTO_KEY, ui.autoSync); render(); };
+        });
+        document.querySelectorAll('[data-action="tab"]').forEach(function (el) {
+          el.onclick = function () { ui.activeTab = el.getAttribute('data-tab'); render(); };
+        });
+        document.querySelectorAll('[data-action="admin-sec"]').forEach(function (el) {
+          el.onclick = function () { ui.adminSection = el.getAttribute('data-sec'); render(); };
+        });
+        document.querySelectorAll('[data-action="trainer-sec"]').forEach(function (el) {
+          el.onclick = function () { ui.trainerSection = el.getAttribute('data-sec'); render(); };
+        });
+
+        var storeSel = document.getElementById('store-selector');
+        if (storeSel) storeSel.onchange = function () { ui.selectedStore = storeSel.value; render(); };
+
+        var staffSearch = document.getElementById('staff-search');
+        if (staffSearch) {
+          staffSearch.oninput = function () { ui.staffSearch = staffSearch.value; render(); };
+        }
+
+        /* Delete staff directly from Staff Card (stopPropagation so profile modal doesn't open) */
+        document.querySelectorAll('[data-action="delete-staff-card"]').forEach(function (btn) {
+          btn.onclick = function (e) {
+            e.stopPropagation();
+            confirmDeleteStaff(btn.getAttribute('data-id'));
+          };
+        });
+
+        document.querySelectorAll('[data-action="open-staff-profile"]').forEach(function (el) {
+          el.onclick = function () { openStaffProfileModal(el.getAttribute('data-id')); };
+        });
+
+        document.querySelectorAll('[data-action="hub-doc-view"]').forEach(function (btn) {
+          btn.onclick = function () {
+            var s = data.staff.find(function (x) { return x.id === btn.getAttribute('data-id'); });
+            var dId = btn.getAttribute('data-doc');
+            if (!s) return;
+            ensureStaffOnboarding(s);
+            var def = VERIFIABLE_DOCS.find(function (x) { return x.id === dId; });
+            var doc = s.docs[dId];
+            if (!doc || !doc.file) return;
+            openDocumentPreviewModal({
+              label: (def ? def.label : dId) + ' — ' + s.name,
+              fileName: doc.fileName || dId,
+              status: doc.status,
+              file: doc.file
+            });
+          };
+        });
+
+        document.querySelectorAll('[data-action="open-notifs"]').forEach(function (el) {
+          el.onclick = function () {
+            var notifs = buildNotifications();
+            openModal(
+              '<div class="flex justify-between items-center mb-3"><div class="font-extrabold text-base">🔔 Alerts (' + notifs.length + ')</div><div class="flex gap-1"><button type="button" class="btn btn-soft btn-sm" id="btn-mark-read">Mark all read</button><button type="button" class="btn btn-outline btn-sm" id="btn-close-m">✕</button></div></div>' +
+              '<div class="flex-col gap-2">' +
+              (notifs.map(function (n) {
+                var isRead = ui.readNotifIds.indexOf(n.id) !== -1;
+                return '<div class="notif-card ' + (!isRead ? 'unread' : '') + '"><div><div class="font-bold text-sm">' + esc(n.title) + '</div><div class="text-xs text-muted">' + esc(n.desc) + '</div></div></div>';
+              }).join('') || '<div class="text-muted text-sm text-center">No active alerts.</div>') +
+              '</div>'
+            );
+            document.getElementById('btn-close-m').onclick = closeModal;
+            document.getElementById('btn-mark-read').onclick = function () { ui.readNotifIds = notifs.map(function (n) { return n.id; }); closeModal(); render(); };
+          };
+        });
+
+        document.querySelectorAll('[data-action="cycle-role"]').forEach(function (el) {
+          el.onclick = function () {
+            var s = data.staff.find(function (x) { return x.id === el.getAttribute('data-id'); });
+            if (!s) return;
+            s.role = s.role === 'TM' ? 'SrTM' : 'TM';
+            save(true); render();
+          };
+        });
+
+        document.querySelectorAll('[data-action="toggle-cycle2"]').forEach(function (el) {
+          el.onclick = function () {
+            var s = data.staff.find(function (x) { return x.id === el.getAttribute('data-id'); });
+            if (!s) return;
+            s.completedAll7 = !s.completedAll7;
+            save(true); render();
+          };
+        });
+
+        document.querySelectorAll('[data-action="edit-phase"]').forEach(function (el) {
+          el.onclick = function () {
+            var s = data.staff.find(function (x) { return x.id === el.getAttribute('data-id'); });
+            var stId = el.getAttribute('data-st');
+            var phase = el.getAttribute('data-phase');
+            if (!s) return;
+            if (!s.tracker) s.tracker = {};
+            if (!s.tracker[stId]) s.tracker[stId] = {};
+            var tr = s.tracker[stId];
+            var pObj = tr[phase] || { status: 'Pending', end: '' };
+            var ojeObj = phase === 'buddy' ? (tr.annOje || { date: '', score: '', extDays: 0 }) : phase === 'self' ? (tr.unOje || { date: '', score: '', extDays: 0 }) : null;
+
+            openModal(
+              '<div class="flex justify-between items-center mb-3"><div class="font-extrabold text-base">' + esc(s.name) + ' • ' + esc(stId.toUpperCase()) + '</div><button type="button" class="btn btn-outline btn-sm" id="m-x">✕</button></div>' +
+              '<form id="phase-form" class="flex-col gap-3">' +
+              '<div><label class="label">Status</label><select id="p-status" class="select"><option value="Pending"' + (pObj.status === 'Pending' ? ' selected' : '') + '>Pending</option><option value="Done"' + (pObj.status === 'Done' ? ' selected' : '') + '>Done</option></select></div>' +
+              '<div><label class="label">Completion Date (DD/MM/YY)</label><input id="p-end" class="input" value="' + esc(pObj.end || '') + '" /></div>' +
+              (ojeObj
+                ? '<div><label class="label ' + (phase === 'buddy' ? 'oje-announced' : 'oje-unannounced') + '">' + (phase === 'buddy' ? 'Announced OJE Date (Green)' : 'Unannounced OJE Date (Blue)') + '</label><input id="p-oje-date" class="input" value="' + esc(ojeObj.date || '') + '" /></div>' +
+                  '<div><label class="label">Score %</label><input id="p-oje-score" type="number" class="input" value="' + (ojeObj.score != null ? esc(ojeObj.score) : '') + '" /></div>'
+                : '') +
+              '<button type="submit" class="btn btn-primary w-full">Save</button></form>'
+            );
+            document.getElementById('m-x').onclick = closeModal;
+            document.getElementById('phase-form').onsubmit = function (e) {
+              e.preventDefault();
+              pObj.status = document.getElementById('p-status').value;
+              pObj.end = document.getElementById('p-end').value.trim();
+              tr[phase] = pObj;
+              if (ojeObj) {
+                var dVal = document.getElementById('p-oje-date').value.trim();
+                var scVal = document.getElementById('p-oje-score').value.trim();
+                var numScore = scVal === '' ? null : Number(scVal);
+                var cutoff = Number(data.rules.ojePassCutoff || 90);
+                var ext = (numScore !== null && numScore < cutoff)
+                  ? (phase === 'buddy' ? Number(data.rules.annFailExtDays || 7) : Number(data.rules.unFailExtDays || 15))
+                  : 0;
+                var target = phase === 'buddy' ? 'annOje' : 'unOje';
+                tr[target] = { date: dVal, score: numScore, by: ui.session.userLabel, extDays: ext };
+                if (ext > 0) tr.extendedDueToFail = true;
+              }
+              save(true); closeModal(); showToast('Tracker updated'); render();
+            };
+          };
+        });
+
+        /* Trainer Quick Verify */
+        document.querySelectorAll('[data-action="quick-verify"]').forEach(function (btn) {
+          btn.onclick = function () {
+            var s = data.staff.find(function (x) { return x.id === btn.getAttribute('data-id'); });
+            if (!s) return;
+            ensureStaffOnboarding(s);
+            var dId = btn.getAttribute('data-doc');
+            var val = btn.getAttribute('data-val');
+            s.docs[dId].status = val;
+            if (val === 'Done') { s.docs[dId].verifiedBy = ui.session.userLabel; s.docs[dId].verifiedAt = todayISO(); }
+            save(true); showToast('Document marked ' + val); render();
+          };
+        });
+
+        /* Trainer Add Store */
+        var tasForm = document.getElementById('tr-add-store-form');
+        if (tasForm) {
+          tasForm.onsubmit = function (e) {
+            e.preventDefault();
+            var name = document.getElementById('tas-name').value.trim();
+            var code = document.getElementById('tas-code').value.trim().toUpperCase();
+            var pass = document.getElementById('tas-pass').value.trim();
+            if (!name || !code || !pass) return;
+            if (data.stores.some(function (s) { return s.code === code; })) { showToast('Store code already exists'); return; }
+            data.stores.push({ code: code, name: name, password: pass, lastUpdated: todayISO(), plannedOverride: null, reason: '' });
+            if (!data.trainerAssignments[ui.session.userId]) data.trainerAssignments[ui.session.userId] = [];
+            data.trainerAssignments[ui.session.userId].push(code);
+            save(); tasForm.reset(); render();
+          };
+        }
+
+        /* Trainer Add Trainer */
+        var tatForm = document.getElementById('tr-add-trainer-form');
+        if (tatForm) {
+          tatForm.onsubmit = function (e) {
+            e.preventDefault();
+            var display = document.getElementById('tat-name').value.trim();
+            var id = document.getElementById('tat-id').value.trim().toLowerCase();
+            var pass = document.getElementById('tat-pass').value.trim();
+            if (!display || !id || !pass) return;
+            if (data.trainers.some(function (t) { return t.id.toLowerCase() === id; })) { showToast('Trainer ID already exists'); return; }
+            var stores = Array.prototype.slice.call(document.querySelectorAll('input[name="tat-stores"]:checked')).map(function (c) { return c.value; });
+            data.trainers.push({ id: id, display: display, password: pass });
+            data.trainerAssignments[id] = stores;
+            save(); tatForm.reset(); render();
+          };
+        }
+
+        /* Admin Branding Save */
+        document.querySelectorAll('[data-action="save-branding"]').forEach(function (el) {
+          el.onclick = function () {
+            data.config.appTitle = document.getElementById('cfg-title').value.trim() || 'Natural Ice Cream';
+            data.config.tagline = document.getElementById('cfg-tagline').value.trim();
+            data.config.subtitle = document.getElementById('cfg-subtitle').value.trim();
+            data.config.defaultTheme = document.getElementById('cfg-theme').value;
+            data.config.defaultViewMode = document.getElementById('cfg-view').value;
+            data.config.modules = {
+              completion: document.getElementById('mod-completion').checked,
+              ojelog: document.getElementById('mod-ojelog').checked,
+              ai: document.getElementById('mod-ai').checked
+            };
+            ui.theme = data.config.defaultTheme;
+            ui.viewMode = data.config.defaultViewMode;
+            safeSet(THEME_KEY, ui.theme); safeSet(VIEW_KEY, ui.viewMode);
+            save(); render();
+          };
+        });
+
+        /* Admin Rules Save */
+        document.querySelectorAll('[data-action="save-rules"]').forEach(function (el) {
+          el.onclick = function () {
+            data.rules.ojePassCutoff = Math.max(1, Math.min(100, Number(document.getElementById('rule-cutoff').value) || 90));
+            data.rules.docDeadlineDays = Math.max(1, Number(document.getElementById('rule-docdays').value) || 30);
+            data.rules.annFailExtDays = Math.max(1, Number(document.getElementById('rule-annext').value) || 7);
+            data.rules.unFailExtDays = Math.max(1, Number(document.getElementById('rule-unext').value) || 15);
+            save(); render();
+          };
+        });
+
+        /* Admin Credentials Save */
+        document.querySelectorAll('[data-action="save-admin-creds"]').forEach(function (el) {
+          el.onclick = function () {
+            var newId = document.getElementById('adm-id').value.trim();
+            var newPass = document.getElementById('adm-pass').value.trim();
+            if (!newId || !newPass) { showToast('ID and Password required'); return; }
+            data.admin.id = newId;
+            data.admin.password = newPass;
+            save(); render();
+          };
+        });
+
+        /* Admin Add/Delete Trainer & Stores */
+        document.querySelectorAll('[data-action="open-add-trainer"]').forEach(function (el) {
+          el.onclick = function () {
+            openModal(
+              '<div class="flex justify-between items-center mb-3"><div class="font-extrabold text-base">➕ Add Trainer</div><button type="button" class="btn btn-outline btn-sm" id="m-x">✕</button></div>' +
+              '<form id="adm-add-tr" class="flex-col gap-3">' +
+              '<div><label class="label">Name</label><input id="at-name" class="input" required /></div>' +
+              '<div><label class="label">Login ID</label><input id="at-id" class="input" required /></div>' +
+              '<div><label class="label">Password</label><input id="at-pass" class="input" required /></div>' +
+              '<button type="submit" class="btn btn-primary w-full">Save Trainer</button></form>'
+            );
+            document.getElementById('m-x').onclick = closeModal;
+            document.getElementById('adm-add-tr').onsubmit = function (e) {
+              e.preventDefault();
+              var id = document.getElementById('at-id').value.trim().toLowerCase();
+              data.trainers.push({ id: id, display: document.getElementById('at-name').value.trim(), password: document.getElementById('at-pass').value.trim() });
+              data.trainerAssignments[id] = [];
+              save(); closeModal(); render();
+            };
+          };
+        });
+        document.querySelectorAll('[data-action="del-trainer"]').forEach(function (btn) {
+          btn.onclick = function () {
+            var id = btn.getAttribute('data-id');
+            data.trainers = data.trainers.filter(function (t) { return t.id !== id; });
+            delete data.trainerAssignments[id];
+            save(); render();
+          };
+        });
+        document.querySelectorAll('[data-action="open-add-store"]').forEach(function (el) {
+          el.onclick = function () {
+            openModal(
+              '<div class="flex justify-between items-center mb-3"><div class="font-extrabold text-base">➕ Add Store</div><button type="button" class="btn btn-outline btn-sm" id="m-x">✕</button></div>' +
+              '<form id="adm-add-st" class="flex-col gap-3">' +
+              '<div><label class="label">Store Name</label><input id="as-name" class="input" required /></div>' +
+              '<div><label class="label">Store Code</label><input id="as-code" class="input" required /></div>' +
+              '<div><label class="label">Password</label><input id="as-pass" class="input" required /></div>' +
+              '<button type="submit" class="btn btn-primary w-full">Save Store</button></form>'
+            );
+            document.getElementById('m-x').onclick = closeModal;
+            document.getElementById('adm-add-st').onsubmit = function (e) {
+              e.preventDefault();
+              var code = document.getElementById('as-code').value.trim().toUpperCase();
+              data.stores.push({ code: code, name: document.getElementById('as-name').value.trim(), password: document.getElementById('as-pass').value.trim(), lastUpdated: todayISO(), plannedOverride: null, reason: '' });
+              save(); closeModal(); render();
+            };
+          };
+        });
+        document.querySelectorAll('[data-action="edit-store"]').forEach(function (btn) {
+          btn.onclick = function () {
+            var code = btn.getAttribute('data-code');
+            var s = data.stores.find(function (x) { return x.code === code; });
+            if (!s) return;
+            openModal(
+              '<div class="flex justify-between items-center mb-3"><div class="font-extrabold text-base">✏️ Edit Store (' + esc(s.code) + ')</div><button type="button" class="btn btn-outline btn-sm" id="m-x">✕</button></div>' +
+              '<form id="adm-ed-st" class="flex-col gap-3">' +
+              '<div><label class="label">Store Name</label><input id="es-name" class="input" value="' + esc(s.name) + '" required /></div>' +
+              '<div><label class="label">Password</label><input id="es-pass" class="input" value="' + esc(s.password) + '" required /></div>' +
+              '<button type="submit" class="btn btn-primary w-full">Update Store</button></form>'
+            );
+            document.getElementById('m-x').onclick = closeModal;
+            document.getElementById('adm-ed-st').onsubmit = function (e) {
+              e.preventDefault();
+              s.name = document.getElementById('es-name').value.trim();
+              s.password = document.getElementById('es-pass').value.trim();
+              save(); closeModal(); render();
+            };
+          };
+        });
+        document.querySelectorAll('[data-action="del-store"]').forEach(function (btn) {
+          btn.onclick = function () {
+            var code = btn.getAttribute('data-code');
+            data.stores = data.stores.filter(function (s) { return s.code !== code; });
+            save(); render();
+          };
+        });
+
+        /* Admin Stations & Checklists */
+        document.querySelectorAll('[data-action="pick-edit-station"]').forEach(function (el) {
+          el.onclick = function () { ui.editStationId = el.getAttribute('data-st'); render(); };
+        });
+        document.querySelectorAll('[data-action="add-st-pt"]').forEach(function (el) {
+          el.onclick = function () {
+            var val = document.getElementById('new-st-pt').value.trim();
+            if (!val) return;
+            var stObj = data.stations.find(function (x) { return x.id === ui.editStationId; });
+            if (stObj) { stObj.checklist.push(val); save(); render(); }
+          };
+        });
+        document.querySelectorAll('[data-action="del-st-pt"]').forEach(function (el) {
+          el.onclick = function () {
+            var idx = Number(el.getAttribute('data-idx'));
+            var stObj = data.stations.find(function (x) { return x.id === ui.editStationId; });
+            if (stObj) { stObj.checklist.splice(idx, 1); save(); render(); }
+          };
+        });
+        document.querySelectorAll('[data-action="save-st-pts"]').forEach(function (el) {
+          el.onclick = function () {
+            var stObj = data.stations.find(function (x) { return x.id === ui.editStationId; });
+            if (!stObj) return;
+            document.querySelectorAll('[data-st-pt]').forEach(function (inp) {
+              var i = Number(inp.getAttribute('data-st-pt'));
+              stObj.checklist[i] = inp.value.trim();
+            });
+            save(); render();
+          };
+        });
+
+        /* Admin Firebase URL */
+        document.querySelectorAll('[data-action="save-fb"]').forEach(function (el) {
+          el.onclick = function () {
+            data.config.firebaseUrl = document.getElementById('cfg-fb').value.trim();
+            save();
+          };
+        });
+
+        document.querySelectorAll('[data-action="export-csv"]').forEach(function (el) {
+          el.onclick = function () {
+            var rows = [['#', 'Outlet', 'Name', 'Gender', 'DOJ', 'Role', 'Profile %']];
+            getVisibleStaff().forEach(function (s, i) {
+              rows.push([i + 1, s.storeCode, (s.completedAll7 ? 'R ' : '') + s.name, s.gender, formatShortDate(s.doj), s.role, calcProfileCompletion(s).pct + '%']);
+            });
+            var csv = rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+            var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a'); a.href = url; a.download = 'nic_training_' + todayISO() + '.csv'; a.click();
+            URL.revokeObjectURL(url);
+          };
+        });
+
+        document.querySelectorAll('[data-action="export-oje-csv"]').forEach(function (el) {
+          el.onclick = function () {
+            var rows = [['SNO.', 'NAME', 'DATE', 'SECTION OJE', 'A/U', 'SCORE %', 'MANAGER']];
+            data.ojeLog.forEach(function (r, i) {
+              rows.push([i + 1, r.staffName, r.date, r.stationLabel, String(r.type).toUpperCase(), r.score + '%', r.by]);
+            });
+            var csv = rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+            var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a'); a.href = url; a.download = 'nic_oje_done_' + todayISO() + '.csv'; a.click();
+            URL.revokeObjectURL(url);
+          };
+        });
+
+        document.querySelectorAll('[data-action="open-add-staff"]').forEach(function (el) {
+          el.onclick = function () {
+            var stores = getAccessibleStores();
+            var newPhoto = '';
+            openModal(
+              '<div class="flex justify-between items-center mb-3"><div class="font-extrabold text-base">➕ Add Staff</div><button type="button" class="btn btn-outline btn-sm" id="m-x">✕</button></div>' +
+              '<form id="add-st-form" class="flex-col gap-3">' +
+              '<div><label class="label">Name</label><input id="ns-name" class="input" required /></div>' +
+              '<div class="grid-3">' +
+              '<div><label class="label">Outlet</label><select id="ns-store" class="select">' + stores.map(function (s) { return '<option value="' + s.code + '">' + s.code + ' — ' + esc(s.name) + '</option>'; }).join('') + '</select></div>' +
+              '<div><label class="label">Role</label><select id="ns-role" class="select"><option value="TM">TM</option><option value="SrTM">SrTM</option></select></div>' +
+              '<div><label class="label">Gender</label><select id="ns-gender" class="select"><option value="male">Male</option><option value="female">Female</option></select></div>' +
+              '</div>' +
+              '<div><label class="label">DOJ</label><input id="ns-doj" type="date" class="input" value="' + todayISO() + '" /></div>' +
+              '<div><label class="label">Passport Size Photo (Optional)</label><input id="ns-photo" type="file" accept="image/*" class="input" /></div>' +
+              '<button type="submit" class="btn btn-primary w-full">Save Staff</button></form>'
+            );
+            document.getElementById('m-x').onclick = closeModal;
+            document.getElementById('ns-photo').onchange = function (ev) {
+              var f = ev.target.files && ev.target.files[0];
+              if (f) compressImage(f, 520, function (b64) { newPhoto = b64; });
+            };
+            document.getElementById('add-st-form').onsubmit = function (e) {
+              e.preventDefault();
+              var ns = {
+                id: 'st_' + Date.now(),
+                storeCode: document.getElementById('ns-store').value,
+                name: document.getElementById('ns-name').value.trim(),
+                role: document.getElementById('ns-role').value,
+                gender: document.getElementById('ns-gender').value,
+                completedAll7: false,
+                doj: document.getElementById('ns-doj').value || todayISO(),
+                photo: newPhoto,
+                tracker: {},
+                docs: {}
+              };
+              ensureStaffOnboarding(ns);
+              data.staff.unshift(ns);
+              save(); closeModal(); render();
+            };
+          };
+        });
+
+        var compPreset = document.getElementById('comp-preset');
+        if (compPreset) compPreset.onchange = function () { var r = document.getElementById('comp-reason'); if (r && compPreset.value && compPreset.value !== 'Other') r.value = compPreset.value; };
+        document.querySelectorAll('[data-row-reason]').forEach(function (sel) {
+          sel.onchange = function () {
+            var code = sel.getAttribute('data-row-reason');
+            var stObj = data.stores.find(function (s) { return s.code === code; });
+            if (!stObj) return;
+            stObj.reasonPreset = sel.value;
+            if (sel.value !== 'Other') stObj.reason = sel.value;
+            save(true);
+            render();
+          };
+        });
+        document.querySelectorAll('[data-action="save-row-reason"]').forEach(function (btn) {
+          btn.onclick = function () {
+            var code = btn.getAttribute('data-code');
+            var stObj = data.stores.find(function (s) { return s.code === code; });
+            if (!stObj) return;
+            var sel = document.querySelector('[data-row-reason="' + code + '"]');
+            var otherInp = document.querySelector('[data-row-reason-other="' + code + '"]');
+            var presetVal = sel ? sel.value : '';
+            stObj.reasonPreset = presetVal;
+            stObj.reason = (presetVal === 'Other' && otherInp) ? otherInp.value.trim() : presetVal;
+            save();
+            render();
+          };
+        });
+        document.querySelectorAll('[data-action="save-completion"]').forEach(function (el) {
+          el.onclick = function () {
+            var stObj = data.stores.find(function (s) { return s.code === ui.selectedStore; });
+            if (!stObj) return;
+            var ovEl = document.getElementById('comp-override');
+            if (ovEl) {
+              var ov = ovEl.value;
+              stObj.plannedOverride = ov === '' ? null : Number(ov);
+            }
+            var presetEl = document.getElementById('comp-preset');
+            if (presetEl) stObj.reasonPreset = presetEl.value;
+            stObj.reason = document.getElementById('comp-reason').value.trim();
+            save(); render();
+          };
+        });
+
+        var ojeStaff = document.getElementById('oje-staff');
+        if (ojeStaff) ojeStaff.onchange = function () { ui.ojeStaffId = ojeStaff.value; };
+        var ojeType = document.getElementById('oje-type');
+        if (ojeType) ojeType.onchange = function () { ui.ojeType = ojeType.value; render(); };
+        document.querySelectorAll('[data-action="oje-station"]').forEach(function (el) {
+          el.onclick = function () { ui.ojeStationId = el.getAttribute('data-st'); ui.ojeResults = {}; render(); };
+        });
+        document.querySelectorAll('[data-action="oje-mark"]').forEach(function (el) {
+          el.onclick = function () { ui.ojeResults[Number(el.getAttribute('data-idx'))] = el.getAttribute('data-val'); render(); };
+        });
+        var selfieInp = document.getElementById('oje-selfie-input');
+        if (selfieInp) {
+          selfieInp.onchange = function () {
+            var f = selfieInp.files && selfieInp.files[0];
+            if (!f) return;
+            compressImage(f, 360, function (b64) {
+              ui.ojeSelfie = b64;
+              ui.ojeSelfieTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+              render();
+            });
+          };
+        }
+        document.querySelectorAll('[data-action="remove-selfie"]').forEach(function (el) {
+          el.onclick = function () { ui.ojeSelfie = ''; ui.ojeSelfieTime = ''; render(); };
+        });
+
+        var pad = document.getElementById('sig-pad');
+        if (pad) {
+          var ctx = pad.getContext('2d');
+          pad.width = Math.max(260, pad.getBoundingClientRect().width);
+          pad.height = 120;
+          ctx.strokeStyle = '#15803d'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+          var drawing = false;
+          function pt(e) {
+            var r = pad.getBoundingClientRect();
+            var cx = e.touches ? e.touches[0].clientX : e.clientX;
+            var cy = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: cx - r.left, y: cy - r.top };
+          }
+          function down(e) { e.preventDefault(); drawing = true; var p = pt(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
+          function move(e) { if (!drawing) return; e.preventDefault(); var p = pt(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+          function up() { drawing = false; }
+          pad.addEventListener('mousedown', down); pad.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+          pad.addEventListener('touchstart', down, { passive: false }); pad.addEventListener('touchmove', move, { passive: false }); pad.addEventListener('touchend', up);
+          document.querySelectorAll('[data-action="clear-sig"]').forEach(function (el) {
+            el.onclick = function () { ctx.clearRect(0, 0, pad.width, pad.height); };
+          });
+        }
+
+        document.querySelectorAll('[data-action="save-oje"]').forEach(function (el) {
+          el.onclick = function () {
+            var s = data.staff.find(function (x) { return x.id === ui.ojeStaffId; });
+            var stObj = data.stations.find(function (x) { return x.id === ui.ojeStationId; });
+            if (!s || !stObj) { showToast('No eligible staff selected for this month'); return; }
+            if (hasMonthlyOje(s.id, ui.ojeType, currentYearMonth())) {
+              var nextE = nextMonthEligibility();
+              showToast('Limit reached: Next ' + ui.ojeType + ' OJE eligible in ' + nextE.daysRemaining + ' days (' + nextE.dateLabel + ')');
+              return;
+            }
+            var pts = stObj.checklist;
+            var passCnt = pts.filter(function (_, i) { return ui.ojeResults[i] === 'pass'; }).length;
+            var scorePct = pts.length ? Math.round((passCnt / pts.length) * 100) : 0;
+            var cutoff = Number(data.rules.ojePassCutoff || 90);
+            var passed = scorePct >= cutoff;
+            var extDays = passed ? 0 : (ui.ojeType === 'Announced' ? Number(data.rules.annFailExtDays || 7) : Number(data.rules.unFailExtDays || 15));
+            var shortD = formatShortDate(todayISO());
+
+            if (!s.tracker) s.tracker = {};
+            if (!s.tracker[stObj.id]) s.tracker[stObj.id] = {};
+            if (ui.ojeType === 'Announced') {
+              s.tracker[stObj.id].annOje = { score: scorePct, date: shortD, by: ui.session.userLabel, extDays: extDays };
+            } else {
+              s.tracker[stObj.id].unOje = { score: scorePct, date: shortD, by: ui.session.userLabel, extDays: extDays };
+            }
+            if (!passed) s.tracker[stObj.id].extendedDueToFail = true;
+
+            data.ojeLog.unshift({
+              id: 'oje_' + Date.now(), staffId: s.id, staffName: s.name, storeCode: s.storeCode,
+              stationId: stObj.id, stationLabel: stObj.label, type: ui.ojeType,
+              score: scorePct, passed: passed, extDays: extDays, date: todayISO(),
+              by: ui.session.userLabel, selfie: ui.ojeSelfie || ''
+            });
+            ui.ojeResults = {}; ui.ojeSelfie = ''; ui.ojeSelfieTime = '';
+            save(); render();
+          };
+        });
+
+        var logType = document.getElementById('log-type');
+        if (logType) logType.onchange = function () { ui.logFilterType = logType.value; render(); };
+        var logSt = document.getElementById('log-station');
+        if (logSt) logSt.onchange = function () { ui.logFilterStation = logSt.value; render(); };
+
+        var aiForm = document.getElementById('ai-form');
+        if (aiForm) {
+          aiForm.onsubmit = function (e) {
+            e.preventDefault();
+            var q = document.getElementById('ai-input').value.trim();
+            if (!q) return;
+            ui.aiMessages.push({ role: 'user', text: q });
+            var lower = q.toLowerCase();
+            var reply = '';
+            if (lower.indexOf('extend') !== -1 || lower.indexOf('fail') !== -1 || lower.indexOf('90') !== -1) {
+              var extList = data.staff.filter(function (x) { return hasExtendedDates(x); }).map(function (x) { return x.name + ' (' + x.storeCode + ')'; });
+              reply = 'Staff with extended training dates (' + extList.length + '): ' + (extList.join(', ') || 'None');
+            } else if (lower.indexOf('doc') !== -1 || lower.indexOf('aadhaar') !== -1 || lower.indexOf('onboard') !== -1) {
+              var pend = data.staff.filter(function (x) { return docDeadlineInfo(x).urgent || docDeadlineInfo(x).overdue; }).length;
+              reply = 'Staff with urgent/overdue mandatory onboarding docs (' + data.rules.docDeadlineDays + 'd deadline): <b>' + pend + '</b>.';
+            } else {
+              var c = calcStoreCompletion(ui.selectedStore);
+              reply = 'Completion for <b>' + esc(ui.selectedStore) + '</b>: <b>' + (c.pct !== null ? c.pct + '%' : '—') + '</b> (' + c.conducted + '/' + c.planned + ' OJEs).';
+            }
+            ui.aiMessages.push({ role: 'ai', text: reply });
+            render();
+          };
+        }
+
+        document.querySelectorAll('[data-assign-trainer]').forEach(function (cb) {
+          cb.onchange = function () {
+            var tid = cb.getAttribute('data-assign-trainer');
+            var code = cb.getAttribute('data-assign-store');
+            if (!data.trainerAssignments) data.trainerAssignments = {};
+            if (!data.trainerAssignments[tid]) data.trainerAssignments[tid] = [];
+            var arr = data.trainerAssignments[tid];
+            var idx = arr.indexOf(code);
+            if (cb.checked && idx === -1) arr.push(code);
+            else if (!cb.checked && idx !== -1) arr.splice(idx, 1);
+            save(true); showToast('Assignments updated'); render();
+          };
+        });
+
+        document.querySelectorAll('[data-action="export-json"]').forEach(function (el) {
+          el.onclick = function () {
+            var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a'); a.href = url; a.download = 'nic_backup_' + todayISO() + '.json'; a.click();
+            URL.revokeObjectURL(url);
+          };
+        });
+        var imp = document.getElementById('import-json-input');
+        if (imp) {
+          imp.onchange = function () {
+            var f = imp.files && imp.files[0];
+            if (!f) return;
+            var r = new FileReader();
+            r.onload = function (ev) {
+              try {
+                var parsed = JSON.parse(ev.target.result);
+                if (parsed && Array.isArray(parsed.stores) && Array.isArray(parsed.staff)) { data = parsed; save(); render(); }
+              } catch (e) { showToast('Invalid JSON'); }
+            };
+            r.readAsText(f);
+          };
+        }
+        document.querySelectorAll('[data-action="reset-demo"]').forEach(function (el) {
+          el.onclick = function () {
+            data = createDefaultData();
+            ui.ojeStaffId = '';
+            save();
+            showToast('All staff cleared & data reset');
+            render();
+          };
+        });
+      }
+
+      try {
+        render();
+      } catch (err) {
+        var appEl = document.getElementById('app');
+        if (appEl) {
+          appEl.innerHTML = '<div style="padding:24px;font-family:sans-serif;"><div class="card" style="border-color:#dc2626;"><div class="font-extrabold text-base text-red">App Error</div><div class="text-sm text-muted mt-1">' + esc(err && err.message ? err.message : String(err)) + '</div></div></div>';
+        }
+      }
+    })();
+  </script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDh04YB7RYotyoKduUN7XTEqs4fhPN2xTY",
+      authDomain: "natural-training-module-204cf.firebaseapp.com",
+      databaseURL: "https://natural-training-module-204cf-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "natural-training-module-204cf",
+      storageBucket: "natural-training-module-204cf.firebasestorage.app",
+      messagingSenderId: "1025335143368",
+      appId: "1:1025335143368:web:f60815241969868bf8eefd",
+      measurementId: "G-T3MDEF55WG"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const dataRef = ref(db, "nic_training_data");
+
+    let isApplyingRemote = false;
+
+    window.NIC_CLOUD = {
+      push(payload) {
+        if (isApplyingRemote) return Promise.resolve();
+        return set(dataRef, payload).catch((err) => console.error("Firebase push error:", err));
+      }
+    };
+
+    onValue(dataRef, (snapshot) => {
+      const val = snapshot.val();
+      if (!val) return;
+      isApplyingRemote = true;
+      try {
+        localStorage.setItem("nic_training_prod_v22", JSON.stringify(val));
+        if (typeof window.NIC_ON_REMOTE_UPDATE === "function") {
+          window.NIC_ON_REMOTE_UPDATE(val);
+        }
+      } catch (e) {
+        console.warn("Live sync update skipped:", e);
+      } finally {
+        isApplyingRemote = false;
+      }
+    });
+  </script>
+</body>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDh04YB7RYotyoKduUN7XTEqs4fhPN2xTY",
+    authDomain: "natural-training-module-204cf.firebaseapp.com",
+    databaseURL: "https://natural-training-module-204cf-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "natural-training-module-204cf",
+    storageBucket: "natural-training-module-204cf.firebasestorage.app",
+    messagingSenderId: "1025335143368",
+    appId: "1:1025335143368:web:f60815241969868bf8eefd",
+    measurementId: "G-T3MDEF55WG"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const dataRef = ref(db, "nic_training_data");
+
+  let isApplyingRemote = false;
+
+  window.NIC_CLOUD = {
+    push(payload) {
+      if (isApplyingRemote) return Promise.resolve();
+      return set(dataRef, payload).catch((err) => console.error("Firebase push error:", err));
+    }
+  };
+
+  onValue(dataRef, (snapshot) => {
+    const val = snapshot.val();
+    if (!val) return;
+    isApplyingRemote = true;
+    try {
+      localStorage.setItem("nic_training_prod_v22", JSON.stringify(val));
+      if (typeof window.NIC_ON_REMOTE_UPDATE === "function") {
+        window.NIC_ON_REMOTE_UPDATE(val);
+      }
+    } catch (e) {
+      console.warn("Live sync update skipped:", e);
+    } finally {
+      isApplyingRemote = false;
+    }
+  });
+</script>
+</body>
+</html>
